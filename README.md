@@ -10,7 +10,7 @@
 
 Created by Muhammad Adnan
 
-[Try the live demo](https://whatsapp-chat-analyzer-blond.vercel.app/) · [Research report](docs/whatsapp-chat-analyzer-research-report.pdf) · [EDA findings](reports/eda/EDA_SUMMARY.md)
+[Try the live demo](https://whatsapp-chat-analyzer-blond.vercel.app/) · [EDA findings](reports/eda/EDA_SUMMARY.md)
 
 ![WhatsApp Chat Analyzer demo — upload screen](docs/demo-screenshot.png)
 
@@ -141,8 +141,7 @@ whatsapp-chat-analyzer/
 │       ├── secondary_datasets.json
 │       └── charts/               10 EDA charts (PNG)
 ├── docs/
-│   ├── demo-screenshot.png       Demo upload screen
-│   └── whatsapp-chat-analyzer-research-report.pdf   Phase 1 research report
+│   └── demo-screenshot.png       Demo upload screen
 ├── data/
 │   ├── README.md                 Dataset notes — real data is never committed
 │   └── sample_chat.txt           Small synthetic chat for testing
@@ -155,17 +154,9 @@ whatsapp-chat-analyzer/
 
 | Phase | Status |
 |---|---|
-| 1. Research | Done — see `docs/whatsapp-chat-analyzer-research-report.pdf` |
+| 1. Research | Done — see `reports/eda/EDA_SUMMARY.md` |
 | 2. Datasets | Done — see `reports/eda/secondary_datasets.json` |
 | 3. EDA | Done — see `notebooks/EDA.ipynb` and `reports/eda/` |
 | 4. Preprocessing | Done — see `src/preprocessor.py` |
 | 5. Browser demo | Done — `index.html` |
 | 6. Full app (Python / FastAPI / Streamlit) | Done — `api/`, `streamlit_app.py`, `models/` |
-
-## Reference
-
-This project studies and extends the CampusX reference implementation:
-
-- https://github.com/campusx-official/whatsapp-chat-analysis
-
-The reference demo is no longer live. This repository is an independent build with its own parser, features and demo.

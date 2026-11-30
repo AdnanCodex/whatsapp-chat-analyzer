@@ -181,7 +181,7 @@ linked to any identifier.
 1. File is not strictly chronological at the start (26/01 encryption notice
    precedes 24/01 group-creation messages).
 2. Single date format in the primary file; the iOS file uses a different
-   format with invisible Unicode — the CampusX single-regex parser fails
+   format with invisible Unicode — a single-regex parser fails
    on both counts.
 3. Multiline messages are common (1,441 messages / 9,526 lines primary).
 4. Media/deleted markers vary by export (`<Media omitted>` vs
