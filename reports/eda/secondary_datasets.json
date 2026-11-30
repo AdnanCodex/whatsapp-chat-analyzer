@@ -1,0 +1,218 @@
+{
+  "huggingface": {
+    "hinglish_youtube_sentiment": {
+      "repo": "shae2977/hinglish-youtube-sentiments-dataset",
+      "status": "ok",
+      "files": {
+        "default/train/0000.parquet": "downloaded"
+      },
+      "splits": {
+        "default/train": {
+          "rows": 3190,
+          "columns": {
+            "video_id": "object",
+            "comment": "object",
+            "likes": "int64",
+            "sentiment": "object"
+          },
+          "missing_values": {},
+          "label_balance": {
+            "Negative": 1427,
+            "Positive": 993,
+            "Neutral": 770
+          },
+          "label_balance_pct": {
+            "Negative": 44.73,
+            "Positive": 31.13,
+            "Neutral": 24.14
+          },
+          "text_length_chars": {
+            "mean": 71.81,
+            "median": 51.0,
+            "min": 11,
+            "max": 1483
+          },
+          "text_length_words": {
+            "mean": 14.12,
+            "median": 10.0,
+            "min": 1,
+            "max": 246
+          },
+          "duplicate_texts": 9,
+          "empty_texts": 0
+        }
+      },
+      "parquet_files_found": [
+        "default/train/0000.parquet"
+      ]
+    },
+    "dair_ai_emotion": {
+      "repo": "dair-ai/emotion",
+      "status": "ok",
+      "files": {
+        "split/test/0000.parquet": "downloaded",
+        "split/train/0000.parquet": "downloaded",
+        "split/validation/0000.parquet": "downloaded",
+        "unsplit/train/0000.parquet": "skipped (config not needed)"
+      },
+      "splits": {
+        "split/test": {
+          "rows": 2000,
+          "columns": {
+            "text": "object",
+            "label": "int64"
+          },
+          "missing_values": {},
+          "label_balance": {
+            "1": 695,
+            "0": 581,
+            "3": 275,
+            "4": 224,
+            "2": 159,
+            "5": 66
+          },
+          "label_balance_pct": {
+            "1": 34.75,
+            "0": 29.05,
+            "3": 13.75,
+            "4": 11.2,
+            "2": 7.95,
+            "5": 3.3
+          },
+          "text_length_chars": {
+            "mean": 96.59,
+            "median": 86.0,
+            "min": 14,
+            "max": 296
+          },
+          "text_length_words": {
+            "mean": 19.15,
+            "median": 17.0,
+            "min": 3,
+            "max": 61
+          },
+          "duplicate_texts": 0,
+          "empty_texts": 0
+        },
+        "split/train": {
+          "rows": 16000,
+          "columns": {
+            "text": "object",
+            "label": "int64"
+          },
+          "missing_values": {},
+          "label_balance": {
+            "1": 5362,
+            "0": 4666,
+            "3": 2159,
+            "4": 1937,
+            "2": 1304,
+            "5": 572
+          },
+          "label_balance_pct": {
+            "1": 33.51,
+            "0": 29.16,
+            "3": 13.49,
+            "4": 12.11,
+            "2": 8.15,
+            "5": 3.58
+          },
+          "text_length_chars": {
+            "mean": 96.85,
+            "median": 86.0,
+            "min": 7,
+            "max": 300
+          },
+          "text_length_words": {
+            "mean": 19.17,
+            "median": 17.0,
+            "min": 2,
+            "max": 66
+          },
+          "duplicate_texts": 31,
+          "empty_texts": 0
+        },
+        "split/validation": {
+          "rows": 2000,
+          "columns": {
+            "text": "object",
+            "label": "int64"
+          },
+          "missing_values": {},
+          "label_balance": {
+            "1": 704,
+            "0": 550,
+            "3": 275,
+            "4": 212,
+            "2": 178,
+            "5": 81
+          },
+          "label_balance_pct": {
+            "1": 35.2,
+            "0": 27.5,
+            "3": 13.75,
+            "4": 10.6,
+            "2": 8.9,
+            "5": 4.05
+          },
+          "text_length_chars": {
+            "mean": 95.35,
+            "median": 85.0,
+            "min": 11,
+            "max": 295
+          },
+          "text_length_words": {
+            "mean": 18.87,
+            "median": 17.0,
+            "min": 2,
+            "max": 61
+          },
+          "duplicate_texts": 2,
+          "empty_texts": 0
+        }
+      },
+      "parquet_files_found": [
+        "split/test/0000.parquet",
+        "split/train/0000.parquet",
+        "split/validation/0000.parquet",
+        "unsplit/train/0000.parquet"
+      ]
+    }
+  },
+  "kaggle": {
+    "kamya_chat_dataset": {
+      "repo": "kamyamehra/chat-dataset",
+      "url": "https://www.kaggle.com/api/v1/datasets/download/kamyamehra/chat-dataset",
+      "http_status": "200",
+      "bytes_downloaded": 186900,
+      "status": "DOWNLOADED without login (public Kaggle API endpoint returned HTTP 200, 186,900-byte zip)",
+      "file": "_chat.txt (629,174 bytes, 8584 lines)",
+      "format": "iOS bracket format [DD/MM/YY, H:MM:SS< U+202F >AM/PM] Sender: message; seconds included; U+202F narrow no-break space before AM/PM; U+200E LRM after ] on many lines",
+      "dated_lines_bracket_format": 5057,
+      "continuation_lines": 3527,
+      "distinct_dates": 195,
+      "first_date": "2024-04-24",
+      "last_date": "2024-11-25",
+      "distinct_sender_strings_count_only": 200,
+      "system_or_no_colon_lines": 0,
+      "markers": {
+        "This message was deleted": 220,
+        "image omitted": 293,
+        "video omitted": 4,
+        "GIF omitted": 33,
+        "Poll": 4
+      },
+      "lines_with_U200E_LRM": 1099,
+      "lines_with_U202F": 5414,
+      "lines_matching_primary_parser_regex": 0,
+      "parser_note": "Primary Android 12h parser matches 0 lines of this file: Phase 4 parser must handle iOS bracket format, seconds, U+202F, U+200E and <image/video/GIF omitted> markers.",
+      "date_note": "first/last are chronological (DD/MM/YY parsed), not lexicographic"
+    }
+  },
+  "not_downloaded": {
+    "sentiment140": {
+      "reason": "Deliberately not downloaded (305 MB). Subsample plan for training phase: balanced subsample of 50k-100k rows from the 1.6M-tweet file, TF-IDF + Logistic Regression / MultinomialNB / Linear SVM baseline.",
+      "source": "https://www.kaggle.com/datasets/kazanova/sentiment140"
+    }
+  }
+}

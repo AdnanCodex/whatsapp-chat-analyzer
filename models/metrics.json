@@ -1,0 +1,153 @@
+{
+  "generated_by": "scripts/train_models.py",
+  "random_state": 42,
+  "model": "TF-IDF (word ngrams 1-2, max_features=20000, sublinear_tf) + LogisticRegression (class_weight='balanced', max_iter=1000)",
+  "caveat": "BASELINES ONLY — domain mismatch: the sentiment data is Hinglish YouTube comments and the emotion data is English social-media-style text; neither is WhatsApp chat. These models were NOT trained or tuned on WhatsApp exports, so accuracy on real WhatsApp messages will differ (likely lower). Do not present these numbers as WhatsApp-chat accuracy.",
+  "total_train_time_seconds": 5.3,
+  "sentiment": {
+    "task": "sentiment",
+    "dataset": "Hinglish YouTube sentiments (3,190 comments; Negative 44.73% / Positive 31.13% / Neutral 24.14%)",
+    "rows_used": 3190,
+    "held_out_split": "stratified 80/20 train/test split (train=2552, test=638, random_state=42)",
+    "labels": [
+      "Negative",
+      "Neutral",
+      "Positive"
+    ],
+    "label_mapping": {
+      "Negative": 0,
+      "Neutral": 1,
+      "Positive": 2
+    },
+    "train_time_seconds": 0.5,
+    "model_file": "sentiment_model.pkl",
+    "accuracy": 0.605,
+    "macro_f1": 0.5797,
+    "per_class": {
+      "Negative": {
+        "precision": 0.6287,
+        "recall": 0.7368,
+        "f1": 0.6785,
+        "support": 285
+      },
+      "Neutral": {
+        "precision": 0.5185,
+        "recall": 0.4545,
+        "f1": 0.4844,
+        "support": 154
+      },
+      "Positive": {
+        "precision": 0.6272,
+        "recall": 0.5327,
+        "f1": 0.5761,
+        "support": 199
+      }
+    }
+  },
+  "emotion": {
+    "task": "emotion",
+    "dataset": "dair-ai/emotion (train 16,000 / validation 2,000 / test 2,000; joy 33.51%, surprise 3.58% — imbalanced)",
+    "rows_used": 16000,
+    "held_out_split": "trained on the provided train split (16,000 rows); evaluated on the provided test split (2000 rows); validation split (2000 rows) also reported",
+    "labels": [
+      "sadness",
+      "joy",
+      "love",
+      "anger",
+      "fear",
+      "surprise"
+    ],
+    "label_mapping": {
+      "sadness": 0,
+      "joy": 1,
+      "love": 2,
+      "anger": 3,
+      "fear": 4,
+      "surprise": 5
+    },
+    "train_time_seconds": 3.6,
+    "model_file": "emotion_model.pkl",
+    "validation": {
+      "accuracy": 0.8785,
+      "macro_f1": 0.8504,
+      "per_class": {
+        "0": {
+          "precision": 0.9186,
+          "recall": 0.8818,
+          "f1": 0.8998,
+          "support": 550
+        },
+        "1": {
+          "precision": 0.9228,
+          "recall": 0.8835,
+          "f1": 0.9028,
+          "support": 704
+        },
+        "2": {
+          "precision": 0.7615,
+          "recall": 0.9326,
+          "f1": 0.8384,
+          "support": 178
+        },
+        "3": {
+          "precision": 0.879,
+          "recall": 0.8982,
+          "f1": 0.8885,
+          "support": 275
+        },
+        "4": {
+          "precision": 0.8238,
+          "recall": 0.816,
+          "f1": 0.8199,
+          "support": 212
+        },
+        "5": {
+          "precision": 0.7191,
+          "recall": 0.7901,
+          "f1": 0.7529,
+          "support": 81
+        }
+      }
+    },
+    "accuracy": 0.8715,
+    "macro_f1": 0.8346,
+    "per_class": {
+      "0": {
+        "precision": 0.9321,
+        "recall": 0.8744,
+        "f1": 0.9023,
+        "support": 581
+      },
+      "1": {
+        "precision": 0.9183,
+        "recall": 0.8734,
+        "f1": 0.8953,
+        "support": 695
+      },
+      "2": {
+        "precision": 0.6971,
+        "recall": 0.9119,
+        "f1": 0.7902,
+        "support": 159
+      },
+      "3": {
+        "precision": 0.8643,
+        "recall": 0.88,
+        "f1": 0.8721,
+        "support": 275
+      },
+      "4": {
+        "precision": 0.8651,
+        "recall": 0.8304,
+        "f1": 0.8474,
+        "support": 224
+      },
+      "5": {
+        "precision": 0.6044,
+        "recall": 0.8333,
+        "f1": 0.7006,
+        "support": 66
+      }
+    }
+  }
+}

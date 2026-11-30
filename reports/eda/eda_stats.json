@@ -1,0 +1,391 @@
+{
+  "total_lines_in_file": 23181,
+  "parsed_messages": 13655,
+  "continuation_lines_multiline": 9526,
+  "multiline_messages": 1441,
+  "unparseable_lines_before_first_message": 0,
+  "datetime_parse_failures": 0,
+  "date_formats_seen": {
+    "DD/MM/YYYY, H:MM pm": 11154,
+    "DD/MM/YYYY, H:MM am": 2501
+  },
+  "date_range": [
+    "2020-01-24 20:25:00",
+    "2020-10-02 10:13:00"
+  ],
+  "span_days": 251,
+  "shape_rows_cols": [
+    13655,
+    20
+  ],
+  "missing_values": {},
+  "exact_duplicate_rows": 122,
+  "duplicate_message_texts": 3266,
+  "total_senders_excl_system": 154,
+  "system_notifications": 276,
+  "top_users": [
+    {
+      "user": "User_01",
+      "messages": 2528,
+      "pct": 18.51
+    },
+    {
+      "user": "User_02",
+      "messages": 1937,
+      "pct": 14.19
+    },
+    {
+      "user": "User_03",
+      "messages": 1404,
+      "pct": 10.28
+    },
+    {
+      "user": "User_04",
+      "messages": 841,
+      "pct": 6.16
+    },
+    {
+      "user": "User_05",
+      "messages": 790,
+      "pct": 5.79
+    },
+    {
+      "user": "User_06",
+      "messages": 781,
+      "pct": 5.72
+    },
+    {
+      "user": "User_07",
+      "messages": 569,
+      "pct": 4.17
+    },
+    {
+      "user": "User_08",
+      "messages": 354,
+      "pct": 2.59
+    },
+    {
+      "user": "User_09",
+      "messages": 275,
+      "pct": 2.01
+    },
+    {
+      "user": "User_10",
+      "messages": 255,
+      "pct": 1.87
+    }
+  ],
+  "users_with_1_message": 25,
+  "users_with_0_messages_note": "237 participants reported in source README; only senders appear in export",
+  "media_messages": 687,
+  "deleted_messages": 311,
+  "messages_with_url": 569,
+  "total_urls": 767,
+  "top_domains": [
+    [
+      "codeforces.com",
+      91
+    ],
+    [
+      "youtu.be",
+      68
+    ],
+    [
+      "www.youtube.com",
+      44
+    ],
+    [
+      "medium.com",
+      37
+    ],
+    [
+      "github.com",
+      34
+    ],
+    [
+      "twitter.com",
+      27
+    ],
+    [
+      "www.instagram.com",
+      26
+    ],
+    [
+      "www.udemy.com",
+      24
+    ],
+    [
+      "j.mp",
+      24
+    ],
+    [
+      "forms.gle",
+      21
+    ]
+  ],
+  "messages_with_emoji": 2642,
+  "total_emojis": 4557,
+  "word_stats_text_messages": {
+    "n_text_messages": 12381,
+    "total_words": 99622,
+    "mean_words_per_message": 8.05,
+    "median_words_per_message": 4.0,
+    "max_words_in_message": 552,
+    "mean_chars_per_message": 48.98,
+    "median_chars_per_message": 23.0,
+    "max_chars_in_message": 3938
+  },
+  "longest_messages_no_text": [
+    {
+      "user": "User_140",
+      "datetime": "2020-06-04 19:53:00",
+      "chars": 3938,
+      "words": 271
+    },
+    {
+      "user": "User_02",
+      "datetime": "2020-03-01 14:46:00",
+      "chars": 3455,
+      "words": 294
+    },
+    {
+      "user": "User_02",
+      "datetime": "2020-09-27 14:35:00",
+      "chars": 3074,
+      "words": 552
+    },
+    {
+      "user": "User_02",
+      "datetime": "2020-06-16 19:05:00",
+      "chars": 2463,
+      "words": 215
+    },
+    {
+      "user": "User_11",
+      "datetime": "2020-04-05 17:17:00",
+      "chars": 2412,
+      "words": 434
+    }
+  ],
+  "daily": {
+    "mean_per_day": 56.43,
+    "median_per_day": 30.5,
+    "max_per_day": 504,
+    "max_day": "2020-09-13",
+    "days_with_messages": 242,
+    "top_5_days": [
+      [
+        "2020-09-13",
+        504
+      ],
+      [
+        "2020-02-20",
+        379
+      ],
+      [
+        "2020-09-20",
+        319
+      ],
+      [
+        "2020-08-26",
+        299
+      ],
+      [
+        "2020-02-21",
+        278
+      ]
+    ]
+  },
+  "monthly": {
+    "2020-01": 477,
+    "2020-02": 2043,
+    "2020-03": 1766,
+    "2020-04": 1265,
+    "2020-05": 1296,
+    "2020-06": 1434,
+    "2020-07": 1004,
+    "2020-08": 1725,
+    "2020-09": 2532,
+    "2020-10": 113
+  },
+  "hourly": {
+    "0": 490,
+    "1": 235,
+    "2": 219,
+    "3": 125,
+    "4": 36,
+    "5": 21,
+    "6": 3,
+    "7": 32,
+    "8": 86,
+    "9": 215,
+    "10": 445,
+    "11": 594,
+    "12": 959,
+    "13": 904,
+    "14": 1138,
+    "15": 570,
+    "16": 519,
+    "17": 1109,
+    "18": 727,
+    "19": 764,
+    "20": 849,
+    "21": 1267,
+    "22": 1194,
+    "23": 1154
+  },
+  "peak_hour": 21,
+  "weekday": {
+    "Monday": 1485,
+    "Tuesday": 1552,
+    "Wednesday": 1675,
+    "Thursday": 2191,
+    "Friday": 2161,
+    "Saturday": 1921,
+    "Sunday": 2670
+  },
+  "peak_weekday": "Sunday",
+  "top_20_words": [
+    [
+      "not",
+      459
+    ],
+    [
+      "can",
+      448
+    ],
+    [
+      "int",
+      301
+    ],
+    [
+      "like",
+      291
+    ],
+    [
+      "just",
+      287
+    ],
+    [
+      "time",
+      263
+    ],
+    [
+      "one",
+      254
+    ],
+    [
+      "mashup",
+      249
+    ],
+    [
+      "codeforces",
+      246
+    ],
+    [
+      "know",
+      225
+    ],
+    [
+      "append",
+      219
+    ],
+    [
+      "handle",
+      217
+    ],
+    [
+      "get",
+      207
+    ],
+    [
+      "true",
+      202
+    ],
+    [
+      "code",
+      201
+    ],
+    [
+      "now",
+      194
+    ],
+    [
+      "java",
+      193
+    ],
+    [
+      "guys",
+      186
+    ],
+    [
+      "good",
+      179
+    ],
+    [
+      "also",
+      175
+    ]
+  ],
+  "unique_words_after_stopword_removal": 7685,
+  "top_10_emojis": [
+    [
+      "\ud83d\ude02",
+      1896
+    ],
+    [
+      "\ud83d\udc4d",
+      259
+    ],
+    [
+      "\ud83d\udd25",
+      254
+    ],
+    [
+      "\ud83d\ude05",
+      224
+    ],
+    [
+      "\ud83d\udcaf",
+      185
+    ],
+    [
+      "\ud83e\udd23",
+      132
+    ],
+    [
+      "\ud83e\udd26\u200d\u2642",
+      108
+    ],
+    [
+      "\ud83d\udc4d\ud83c\udffb",
+      99
+    ],
+    [
+      "\ud83d\udc4f",
+      74
+    ],
+    [
+      "\ud83d\ude4f",
+      62
+    ]
+  ],
+  "language_mix_heuristic_text_messages": {
+    "devanagari_script": {
+      "count": 0,
+      "pct": 0.0
+    },
+    "roman_hinglish_marker": {
+      "count": 1347,
+      "pct": 10.88
+    },
+    "english_ascii_no_marker": {
+      "count": 8691,
+      "pct": 70.2
+    },
+    "other_mixed": {
+      "count": 2343,
+      "pct": 18.92
+    }
+  }
+}

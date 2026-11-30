@@ -1,0 +1,2589 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>WhatsApp Chat Analyzer Demo</title>
+<style>
+:root{
+  --green:#128c7e; --green-bright:#25d366; --green-dark:#075e54; --green-soft:#e7f6ee;
+  --bg:#f3f6f4; --card:#ffffff; --ink:#17251f; --muted:#5f7168; --line:#e1eae5; --zebra:#e9f4ee;
+  --red:#d95f4b;
+  --shadow:0 1px 2px rgba(16,42,32,.05),0 10px 30px rgba(16,42,32,.05);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0b100d; --card:#141c17; --ink:#e9f1ec; --muted:#9db3a7; --line:#253229; --green-soft:#182720; --zebra:#1a251e; --shadow:0 1px 2px rgba(0,0,0,.4),0 10px 30px rgba(0,0,0,.3); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);font-size:15px;line-height:1.5}
+button,select,input{font:inherit;min-height:36px}
+header.top{position:sticky;top:0;z-index:50;background:var(--green-dark);border-bottom:3px solid var(--green-bright);color:#fff;box-shadow:0 2px 14px rgba(7,94,84,.25)}
+.top-in{max-width:1120px;margin:0 auto;padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:11px;font-weight:700;font-size:17px;letter-spacing:-.01em}
+header.top .btn.primary{background:var(--green-bright);color:#04382f}
+header.top .btn.primary:hover{background:#4be07e}
+.brand svg{display:block;flex:none}
+.btn{border:1px solid transparent;border-radius:999px;padding:8px 18px;cursor:pointer;font-weight:600;background:var(--card);color:var(--ink)}
+.btn.primary{background:var(--green);color:#fff}
+.btn.primary:hover{background:var(--green-dark)}
+.btn.big{padding:11px 28px;font-size:15.5px}
+.btn.ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn:active{transform:translateY(1px)}
+.visually-hidden{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hero{text-align:center;padding:28px 4px 4px;max-width:780px;margin:0 auto}
+.hero-logo{display:flex;justify-content:center;margin-bottom:9px}
+.hero h1{font-size:28px;margin:0 0 6px;letter-spacing:-.02em;line-height:1.15}
+.tagline{color:var(--muted);font-size:15.5px;margin:0 auto 17px;max-width:540px}
+.drop{background:var(--card);border:2.5px dashed #a9d3bd;border-radius:20px;padding:30px 22px 24px;cursor:pointer;box-shadow:var(--shadow);transition:border-color .15s,background .15s}
+@media (prefers-color-scheme: dark){.drop{border-color:#2c4a3a}}
+.drop.drag{border-color:var(--green);background:var(--green-soft)}
+.drop-icon{width:58px;height:58px;margin:0 auto 10px;border-radius:50%;background:var(--green-soft);display:flex;align-items:center;justify-content:center}
+.drop-icon svg{width:29px;height:29px}
+.drop-title{font-size:19px;font-weight:700;margin:0 0 4px;letter-spacing:-.01em}
+.drop-sub{color:var(--muted);font-size:13.5px;margin:0 0 14px}
+.drop .btn.big{padding:11px 30px;font-size:15px}
+.drop-badges{display:flex;gap:7px;justify-content:center;margin-top:12px}
+.fbadge{background:var(--green-soft);color:var(--green-dark);border:1px solid var(--line);border-radius:999px;padding:3px 11px;font-size:12px;font-weight:700;letter-spacing:.02em}
+@media (prefers-color-scheme: dark){.fbadge{color:var(--green-bright)}}
+.drop-stats{display:none;flex-wrap:wrap;gap:4px 16px;margin-top:3px}
+.dstat{font-size:12.5px;color:var(--muted);white-space:nowrap}
+.dstat b{color:var(--ink);font-weight:700}
+.dstat .dl{margin-right:5px}
+.dstat.file b{display:inline-block;max-width:min(230px,52vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+@media (max-width:560px){.drop{padding:24px 14px 20px}.drop-title{font-size:17.5px}.drop-icon{width:52px;height:52px}}
+.upload-boxes{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 2px}
+@media (max-width:820px){.upload-boxes{grid-template-columns:1fr}}
+.ubox{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:13px 14px;text-align:left}
+.ubox-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.ubox-icon{width:30px;height:30px;flex:none;border-radius:9px;background:var(--green-soft);display:flex;align-items:center;justify-content:center}
+.ubox-icon svg{width:17px;height:17px}
+.ubox h3{font-size:14.5px;margin:0;color:var(--green-dark);letter-spacing:-.01em}
+@media (prefers-color-scheme: dark){.ubox h3{color:var(--green-bright)}}
+.ubox ol{list-style:none;counter-reset:ubstep;margin:0;padding:0}
+.ubox ol li{counter-increment:ubstep;display:flex;gap:8px;align-items:flex-start;padding:2.5px 0;font-size:12.5px;color:var(--ink)}
+.ubox ol li::before{content:counter(ubstep);flex:none;width:18px;height:18px;border-radius:50%;background:var(--green);color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.ubox ul{list-style:none;margin:0;padding:0}
+.ubox ul li{display:flex;gap:7px;align-items:flex-start;padding:2.5px 0;font-size:12.5px;color:var(--ink)}
+.ubox ul li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--green-bright);margin-top:6px}
+.ubox .unote{margin:8px 0 0;font-size:12px;color:var(--muted)}
+.toolbar{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:14px 16px;margin:18px 0 4px;display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.toolbar label{font-size:12px;font-weight:600;color:var(--muted);display:flex;flex-direction:column;gap:4px}
+.toolbar select,.toolbar input[type="date"]{border:1px solid var(--line);border-radius:9px;padding:6px 9px;background:var(--card);color:var(--ink);max-width:180px}
+.toolbar .status{margin-left:auto;font-size:13px;color:var(--muted);padding-bottom:8px}
+.loadmsg{border-radius:12px;padding:11px 14px;font-size:14px;margin:14px 0 0;border:1px solid var(--line)}
+.loadmsg.ok{background:var(--green-soft);border-color:var(--green)}
+.loadmsg.err{background:rgba(217,95,75,.13);border-color:var(--red)}
+nav.chips{position:sticky;top:var(--navtop,60px);z-index:40;background:var(--bg);padding:10px 0 6px}
+.chips-in{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
+.chips-in::-webkit-scrollbar{display:none}
+.chip{flex:none;text-decoration:none;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px;font-size:13px;font-weight:600;min-height:36px;display:inline-flex;align-items:center}
+.chip:hover{border-color:var(--green);color:var(--green)}
+main{max-width:1120px;margin:0 auto;padding:0 16px 44px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:16px 0 4px}
+.kpi{background:var(--green-soft);border:1px solid var(--line);border-radius:10px;padding:20px 14px 14px;box-shadow:var(--shadow);text-align:center;position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;top:0;left:12px;right:12px;height:3px;background:var(--green-bright);border-radius:0 0 3px 3px}
+.kpi .v{font-size:25px;font-weight:800;color:var(--green-dark);letter-spacing:-.01em}
+@media (prefers-color-scheme: dark){.kpi .v{color:var(--green-bright)}}
+.kpi .l{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.kpi .s{font-size:12px;color:var(--muted)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0;box-shadow:var(--shadow);scroll-margin-top:170px}
+section.card h2{font-size:17px;margin:0 0 6px;display:flex;align-items:center;gap:8px;color:var(--green-dark);padding-bottom:7px;background-image:linear-gradient(var(--green-bright),var(--green-bright));background-size:34px 2.5px;background-repeat:no-repeat;background-position:17px 100%}
+@media (prefers-color-scheme: dark){section.card h2{color:var(--green-bright)}}
+section.card h2 .dot{width:9px;height:9px;border-radius:2.5px;background:var(--green-bright);flex:none}
+section.card p.sub{margin:0 0 12px;color:var(--muted);font-size:13px}
+.tag{display:inline-block;background:var(--green-soft);color:var(--green-dark);border-radius:6px;padding:2px 8px;font-size:11.5px;font-weight:700}
+@media (prefers-color-scheme: dark){.tag{color:var(--green-bright)}}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.grid2{grid-template-columns:1fr}}
+canvas.chart{width:100%;display:block}
+.cloud-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+canvas#cloud{width:100%;display:block;background:#fff}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:8px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+thead th{background:var(--green);color:#fff;font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:none}
+table tbody tr:nth-child(even){background:var(--zebra)}
+.table-scroll{overflow-x:auto}
+.member-tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:14px 0 4px}
+.member-tools input[type="search"]{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:var(--card);color:var(--ink);min-width:210px;flex:0 1 280px}
+.member-tools .hint{font-size:12.5px;color:var(--muted)}
+.am-wrap{border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-top:8px}
+.am-head{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--green);color:#fff;font-weight:700;font-size:13.5px;padding:11px 16px;letter-spacing:.02em}
+.am-head span:last-child{font-weight:600;font-size:12.5px;opacity:.9}
+.am-list{max-height:580px;overflow-y:auto}
+.mcard{padding:15px 16px;border-bottom:1px solid var(--line)}
+.mcard:nth-child(even){background:var(--zebra)}
+.mcard:last-child{border-bottom:none}
+.mcard-top{display:flex;align-items:center;gap:12px}
+.avatar{width:42px;height:42px;border-radius:50%;color:#fff;font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;flex:none;letter-spacing:.02em}
+.mname{min-width:0;flex:1}
+.mname b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mname span{font-size:12px;color:var(--muted)}
+.mcount{text-align:right;flex:none}
+.mcount b{font-size:18px;color:var(--green-dark);display:block;line-height:1.15}
+@media (prefers-color-scheme: dark){.mcount b{color:var(--green-bright)}}
+.mcount span{font-size:11px;color:var(--muted)}
+.mshare{height:6px;border-radius:3px;background:var(--green-soft);margin:11px 0 0 54px;overflow:hidden}
+.mshare span{display:block;height:100%;border-radius:3px}
+.mstats{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:11px 0 0 54px}
+.mstats div{border:1px solid var(--line);border-radius:9px;padding:6px 6px 5px;text-align:center;background:var(--card)}
+.mstats b{display:block;font-size:14px;line-height:1.25}
+.mstats span{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.mwords{display:flex;gap:8px;align-items:flex-start;margin:11px 0 0 54px}
+.mw-label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:4px;flex:none}
+@media (max-width:560px){.mshare,.mstats,.mwords{margin-left:0}.mstats{grid-template-columns:repeat(3,1fr)}}
+.word-chips{display:flex;flex-wrap:wrap;gap:5px}
+.wchip{background:var(--green-soft);color:var(--green-dark);border-radius:999px;padding:2.5px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.wchip b{color:var(--green)}
+@media (prefers-color-scheme: dark){.wchip{color:var(--green-bright)}}
+.sent-list{max-height:420px;overflow-y:auto;padding-right:4px}
+.sent-row{display:grid;grid-template-columns:minmax(86px,150px) 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.sent-row .nm{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sent-bar{display:flex;height:16px;border-radius:5px;overflow:hidden;background:var(--green-soft);min-width:60px}
+.sent-bar span{display:block;height:100%}
+.sent-row .pc{font-size:11.5px;color:var(--muted);white-space:nowrap;text-align:right}
+@media (max-width:560px){.sent-row{grid-template-columns:minmax(70px,110px) 1fr}.sent-row .pc{grid-column:2;white-space:normal}}
+.hm{display:grid;grid-template-columns:34px repeat(24,1fr);gap:2px;font-size:10px;align-items:center}
+.hm .cell{aspect-ratio:1;border-radius:3px;min-height:10px}
+.hm .rl{color:var(--muted);font-weight:700;text-align:right;padding-right:4px}
+.hm .cl{color:var(--muted);text-align:center}
+.legend{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--muted);margin-top:8px}
+.legend .sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.donut-row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.donut-legend{font-size:13.5px}
+.donut-legend div{margin:4px 0;display:flex;align-items:center;gap:7px}
+.donut-legend .sw{width:12px;height:12px;border-radius:3px;display:inline-block;flex:none}
+.highlight{background:var(--green-soft);border:1px solid var(--green);border-radius:12px;padding:12px 14px;font-size:14.5px;margin-bottom:12px}
+.empty{color:var(--muted);font-size:14px;padding:14px 4px}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:9px}
+.emoji-item{background:var(--green-soft);border-radius:10px;padding:8px 12px;font-size:15px;display:flex;gap:8px;align-items:center}
+.emoji-item b{color:var(--green-dark)}
+@media (prefers-color-scheme: dark){.emoji-item b{color:var(--green-bright)}}
+.export-row{display:flex;flex-wrap:wrap;gap:9px}
+.export-row .btn{background:var(--green);color:#fff}
+.export-row .btn.alt{background:var(--green-dark)}
+/* ===== Person Psychology Insights: fresh layout ===== */
+.px-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:2px 0 12px}
+.px-pick label{font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.px-pick select{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--card);color:var(--ink);min-width:210px;max-width:100%;font-weight:600}
+.px-count{margin-left:auto;font-size:12.5px;color:var(--muted)}
+.px-type{background:var(--green-dark);color:#eafaf1;border-radius:14px;padding:16px 18px 14px}
+.px-type-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.px-type-top .avatar{width:46px;height:46px;font-size:16px;border:2px solid rgba(255,255,255,.35)}
+.px-who{min-width:0;flex:1}
+.px-who b{display:block;font-size:16px;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-who span{font-size:12.5px;color:#bfe6cf}
+.px-pill{flex:none;background:var(--green-bright);color:#04382f;border-radius:999px;padding:4px 12px;font-size:12px;font-weight:800}
+.px-typetitle{font-size:25px;font-weight:800;color:#fff;letter-spacing:-.01em;line-height:1.15;margin:13px 0 1px}
+.px-typedesc{margin:0;font-size:14px;color:#cdeeda}
+.px-dims{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 26px;margin-top:14px}
+@media (max-width:760px){.px-dims{grid-template-columns:1fr 1fr}}
+@media (max-width:460px){.px-dims{grid-template-columns:1fr}}
+.px-dim-top{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:#fff}
+.px-dim-top b{color:var(--green-bright)}
+.px-dim-bar{height:7px;border-radius:4px;background:rgba(255,255,255,.22);overflow:hidden;margin:4px 0 3px}
+.px-dim-bar span{display:block;height:100%;background:var(--green-bright);border-radius:4px}
+.px-dim-src{font-size:11px;color:#a9d8bc;line-height:1.35}
+.px-why{margin-top:14px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+.px-why h4{margin:0 0 5px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--green-bright)}
+.px-why ul{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:3px 26px}
+@media (max-width:640px){.px-why ul{grid-template-columns:1fr}}
+.px-why li{font-size:13px;color:#eafaf1;padding-left:15px;position:relative}
+.px-why li::before{content:"";position:absolute;left:0;top:8px;width:6px;height:6px;border-radius:50%;background:var(--green-bright)}
+.px-top3{margin-top:12px;border-top:1px solid rgba(255,255,255,.18);padding-top:10px}
+.px-top3 h4{margin:0 0 6px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--green-bright)}
+.px-top3-row{display:flex;flex-wrap:wrap;gap:6px}
+.px-t3{font-size:12.5px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:4px 11px;color:#eafaf1}
+.px-t3 b{color:var(--green-bright);margin-right:2px}
+.px-t3.first{background:var(--green-bright);color:#04382f;border-color:transparent;font-weight:700}
+.px-t3.first b{color:#04382f}
+.px-topnote{margin:0;font-size:13px;color:#cdeeda;line-height:1.45}
+.px-chip .sub{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.35;text-transform:none;letter-spacing:normal}
+.px-inshort{display:flex;gap:9px;align-items:baseline;background:var(--green-soft);border-radius:10px;padding:9px 13px;margin-top:12px;font-size:14px}
+.px-inshort b{color:var(--green-dark);flex:none}
+@media (prefers-color-scheme: dark){.px-inshort b{color:var(--green-bright)}}
+.px-panels{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+@media (max-width:900px){.px-panels{grid-template-columns:1fr}}
+.px-panel{border:1px solid var(--line);border-radius:12px;padding:12px 13px}
+.px-panel h3{margin:0 0 10px;font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--green-dark)}
+@media (prefers-color-scheme: dark){.px-panel h3{color:var(--green-bright)}}
+.px-chips{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.px-chip{background:var(--green-soft);border-radius:8px;padding:6px 9px 7px;min-width:0}
+.px-chip span{display:block;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:1px}
+.px-chip b{font-size:13px;font-weight:700;line-height:1.3;display:block;overflow-wrap:break-word}
+.px-chip.wide{grid-column:1/-1}
+.px-chips.tight{gap:6px}
+.px-chips.tight .px-chip{padding:4px 8px 5px}
+.px-chips.tight .px-chip b{font-size:12px;line-height:1.15}
+.px-fold{margin:8px 0 0;font-size:11px;line-height:1.45;color:var(--muted)}
+.px-traits{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.px-trait{border:1px solid var(--green);background:var(--green-soft);border-radius:999px;padding:5px 11px;font-size:12px;max-width:100%}
+.px-trait b{color:var(--green-dark)}
+@media (prefers-color-scheme: dark){.px-trait b{color:var(--green-bright)}}
+.px-trait span{color:var(--muted)}
+.px-glance-h{margin:18px 0 2px;font-size:14px}
+.px-glance{display:grid;grid-template-columns:1fr 1fr;gap:0 22px;max-height:300px;overflow-y:auto;margin-top:4px}
+@media (max-width:700px){.px-glance{grid-template-columns:1fr}}
+.px-grow{display:flex;align-items:center;gap:9px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px;min-width:0}
+.px-grow .avatar{width:28px;height:28px;font-size:11px}
+.px-grow .nm{font-weight:700;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 150px}
+.px-grow .tt{color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.px-grow .tt b{color:var(--green-dark);font-weight:700}
+@media (prefers-color-scheme: dark){.px-grow .tt b{color:var(--green-bright)}}
+.dim-bar{height:8px;border-radius:4px;background:var(--card);overflow:hidden;margin:3px 0 2px;border:1px solid var(--line)}
+.dim-bar span{display:block;height:100%;background:var(--green-bright);border-radius:4px}
+
+.eng-cell{display:inline-flex;align-items:center;gap:8px}
+.eng-cell .dim-bar{display:block;width:64px;flex:none;margin:0}
+table.compact th,table.compact td{padding:4px 6px;font-size:12.5px}
+.scroll-compact{max-height:240px;overflow-y:auto;overflow-x:auto}
+.scroll-compact thead th{position:sticky;top:0;background:var(--green);z-index:2}
+.highlight.compact{padding:7px 10px;font-size:13px;margin-bottom:8px}
+.starter-row{display:grid;grid-template-columns:minmax(90px,190px) 1fr auto;gap:8px;align-items:center;padding:3px 0;border-bottom:1px solid var(--line);font-size:12.5px}
+.starter-row:last-child{border-bottom:none}
+.starter-row .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.starter-row .sbar{height:8px;border-radius:4px;background:var(--green-soft);overflow:hidden}
+.starter-row .sbar span{display:block;height:100%;background:var(--green);border-radius:4px}
+.starter-row .ct{color:var(--muted);white-space:nowrap}
+footer{max-width:1120px;margin:0 auto;padding:0 16px 30px;color:var(--muted);font-size:12.5px;text-align:center}
+body.no-data #dashboard{display:none}
+/* ===== Compact bar once a chat is loaded: the hero, dropzone and the
+   three info boxes collapse so the analysis starts in the first viewport ===== */
+body.has-data .hero{padding:12px 4px 0;text-align:left;max-width:none}
+body.has-data .hero-logo,body.has-data .hero h1,body.has-data .tagline,body.has-data .upload-boxes{display:none}
+body.has-data .drop{display:flex;align-items:center;gap:12px;padding:11px 16px;border-radius:14px;text-align:left}
+body.has-data .drop-icon{margin:0;width:38px;height:38px;flex:none}
+body.has-data .drop-icon svg{width:20px;height:20px}
+body.has-data .drop-main{flex:1;min-width:0;text-align:left}
+body.has-data .drop-title{margin:0;font-size:15px}
+body.has-data .drop-sub,body.has-data .drop-badges{display:none}
+body.has-data .drop-stats{display:flex}
+body.has-data .drop .btn{flex:none;padding:8px 18px;font-size:14px}
+body.has-data section.card{margin:12px 0;padding:18px}
+body.has-data .kpis{margin-top:12px}
+body.has-data .toolbar{margin-top:12px}
+/* ===== Mobile header: brand and the Upload chat button each stay on
+   one line at phone widths (checked at 390px) ===== */
+@media (max-width:520px){
+  .top-in{padding:8px 12px;gap:8px}
+  .brand{font-size:15px;gap:8px;min-width:0}
+  .brand svg{width:30px;height:30px}
+  .brand span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  header.top .btn{padding:7px 13px;font-size:13.5px;white-space:nowrap;flex:none}
+}
+</style>
+</head>
+<body class="no-data">
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 3C12.9 3 4 11.6 4 22.2c0 3.8 1.2 7.4 3.2 10.4L5.4 44l11.6-1.8c2.2.9 4.6 1.3 7 1.3 11.1 0 20-8.6 20-19.2S35.1 3 24 3Z" fill="#25d366"/><rect x="15.2" y="25" width="4.6" height="8" rx="1.3" fill="#ffffff"/><rect x="21.7" y="19" width="4.6" height="14" rx="1.3" fill="#ffffff"/><rect x="28.2" y="13.5" width="4.6" height="19.5" rx="1.3" fill="#ffffff"/></svg>
+      <span>WhatsApp Chat Analyzer</span>
+    </div>
+    <button class="btn primary" id="uploadBtn" type="button">Upload chat</button>
+  </div>
+</header>
+<input type="file" id="fileInput" class="visually-hidden" accept=".txt,.zip,text/plain" tabindex="-1" aria-hidden="true" />
+
+<main>
+  <section class="hero">
+    <div class="hero-logo" aria-hidden="true">
+      <svg width="62" height="62" viewBox="0 0 48 48"><path d="M24 3C12.9 3 4 11.6 4 22.2c0 3.8 1.2 7.4 3.2 10.4L5.4 44l11.6-1.8c2.2.9 4.6 1.3 7 1.3 11.1 0 20-8.6 20-19.2S35.1 3 24 3Z" fill="#25d366"/><rect x="15.2" y="25" width="4.6" height="8" rx="1.3" fill="#ffffff"/><rect x="21.7" y="19" width="4.6" height="14" rx="1.3" fill="#ffffff"/><rect x="28.2" y="13.5" width="4.6" height="19.5" rx="1.3" fill="#ffffff"/></svg>
+    </div>
+    <h1>WhatsApp Chat Analyzer</h1>
+    <p class="tagline">Turn a WhatsApp chat export into clear charts and insights in seconds.</p>
+    <div class="drop" id="dropZone" role="button" tabindex="0" aria-label="Upload a WhatsApp chat export, txt or zip file">
+      <div class="drop-icon" aria-hidden="true">
+        <svg width="38" height="38" viewBox="0 0 24 24" fill="none"><path d="M12 15.5V5m0 0L7.8 9.2M12 5l4.2 4.2" stroke="#128c7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v2.6A2.4 2.4 0 0 0 6.4 20h11.2A2.4 2.4 0 0 0 20 17.6V15" stroke="#128c7e" stroke-width="2" stroke-linecap="round"/></svg>
+      </div>
+      <div class="drop-main">
+        <p class="drop-title" id="dropTitle">Drag and drop your chat file here</p>
+        <p class="drop-sub">Pick the chat file you exported from WhatsApp</p>
+        <div class="drop-stats" id="dropStats">
+          <span class="dstat file"><span class="dl">File</span><b id="dsFile"></b></span>
+          <span class="dstat"><span class="dl">Messages</span><b id="dsMsgs"></b></span>
+          <span class="dstat"><span class="dl">Members</span><b id="dsMembers"></b></span>
+          <span class="dstat"><span class="dl">Date range</span><b id="dsDates"></b></span>
+        </div>
+      </div>
+      <button class="btn primary big" id="browseBtn" type="button">Browse files</button>
+      <div class="drop-badges" aria-hidden="true"><span class="fbadge">.txt</span><span class="fbadge">.zip</span></div>
+    </div>
+  </section>
+
+  <div class="upload-boxes">
+    <div class="ubox">
+      <div class="ubox-head">
+        <span class="ubox-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M12 15.5V5m0 0L7.8 9.2M12 5l4.2 4.2" stroke="#128c7e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 15v2.6A2.4 2.4 0 0 0 6.4 20h11.2A2.4 2.4 0 0 0 20 17.6V15" stroke="#128c7e" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <h3>How to export</h3>
+      </div>
+      <ol>
+        <li><span>Open the chat in WhatsApp</span></li>
+        <li><span>Open More</span></li>
+        <li><span>Tap Export chat</span></li>
+        <li><span>Choose the .txt file</span></li>
+        <li><span>Upload it here</span></li>
+      </ol>
+      <p class="unote">Android and iPhone both work, and a .zip export works too.</p>
+    </div>
+    <div class="ubox">
+      <div class="ubox-head">
+        <span class="ubox-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M7 20v-5M12 20V6M17 20v-8" stroke="#128c7e" stroke-width="2.6" stroke-linecap="round"/><path d="M4 20h16" stroke="#128c7e" stroke-width="2" stroke-linecap="round"/></svg></span>
+        <h3>What you get</h3>
+      </div>
+      <ul>
+        <li><span>Message and activity stats</span></li>
+        <li><span>Member breakdown</span></li>
+        <li><span>Top words and word cloud</span></li>
+        <li><span>Emoji analysis</span></li>
+        <li><span>Sentiment and emotion</span></li>
+        <li><span>Psychology insights</span></li>
+        <li><span>PDF and CSV reports</span></li>
+      </ul>
+    </div>
+    <div class="ubox">
+      <div class="ubox-head">
+        <span class="ubox-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5.5" y="10.5" width="13" height="9" rx="2" stroke="#128c7e" stroke-width="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" stroke="#128c7e" stroke-width="2"/></svg></span>
+        <h3>Privacy</h3>
+      </div>
+      <ul>
+        <li><span>Your file stays on your device</span></li>
+        <li><span>Analysis runs only in this browser</span></li>
+        <li><span>Counts, words and patterns only</span></li>
+        <li><span>No message text is ever shown or exported</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div id="loadMsg" class="loadmsg" role="alert" hidden></div>
+
+  <div id="dashboard">
+  <div class="toolbar">
+    <label>Chat member
+      <select id="userFilter"><option value="__all__">All members</option></select>
+    </label>
+    <label>From
+      <input type="date" id="dateFrom" />
+    </label>
+    <label>To
+      <input type="date" id="dateTo" />
+    </label>
+    <button class="btn ghost" id="clearFilters" type="button">Reset filters</button>
+    <span class="status" id="statusLine" role="status"></span>
+  </div>
+
+  <nav class="chips" aria-label="Sections">
+    <div class="chips-in">
+      <a class="chip" href="#sec-activity">Activity</a>
+      <a class="chip" href="#sec-members">Members</a>
+      <a class="chip" href="#sec-words">Words</a>
+      <a class="chip" href="#sec-emoji">Emoji</a>
+      <a class="chip" href="#sec-sentiment">Sentiment &amp; emotion</a>
+      <a class="chip" href="#sec-psych">Psychology insights</a>
+      <a class="chip" href="#sec-links">Links &amp; length</a>
+      <a class="chip" href="#sec-reply">Engagement &amp; starters</a>
+      <a class="chip" href="#sec-export">Export</a>
+    </div>
+  </nav>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card" id="sec-activity">
+    <h2><span class="dot"></span>Activity</h2>
+    <p class="sub">How the conversation grew over time and when this chat is most active.</p>
+    <div class="grid2">
+      <div><h3 style="margin:0 0 8px;font-size:14px">Messages per day</h3><canvas class="chart" id="chDaily" height="220"></canvas></div>
+      <div><h3 style="margin:0 0 8px;font-size:14px">Messages per month</h3><canvas class="chart" id="chMonthly" height="220"></canvas></div>
+    </div>
+    <div class="grid2" style="margin-top:18px">
+      <div><h3 style="margin:0 0 8px;font-size:14px">Messages by hour of day</h3><canvas class="chart" id="chHour" height="220"></canvas></div>
+      <div><h3 style="margin:0 0 8px;font-size:14px">Messages by weekday</h3><canvas class="chart" id="chWeekday" height="220"></canvas></div>
+    </div>
+    <h3 style="margin:18px 0 8px;font-size:14px">Weekly activity heatmap (weekday × hour)</h3>
+    <div id="heatmap" class="hm"></div>
+    <div class="legend">Less <span class="sw" style="background:#e6f4ef"></span><span class="sw" style="background:#9fe8c6"></span><span class="sw" style="background:#25d366"></span><span class="sw" style="background:#128c7e"></span><span class="sw" style="background:#075e54"></span> More</div>
+  </section>
+
+  <section class="card" id="sec-members">
+    <h2><span class="dot"></span>Members</h2>
+    <p class="sub">Who talks the most: share of messages and per member detail.</p>
+    <div class="donut-row">
+      <canvas id="chMemberDonut" width="190" height="190" style="width:190px;height:190px"></canvas>
+      <div class="donut-legend" id="memberLegend"></div>
+    </div>
+    <p class="sub" id="memberDonutNote" style="margin-top:8px"></p>
+    <div class="member-tools">
+      <input type="search" id="memberSearch" placeholder="Search members…" aria-label="Search members" />
+      <span class="hint" id="memberCountHint"></span>
+    </div>
+    <div class="am-wrap">
+      <div class="am-head"><span>All members</span><span id="memberListCount"></span></div>
+      <div class="am-list" id="memberList"></div>
+    </div>
+    <p class="sub" style="margin-top:9px">Every member is listed: messages, share, words, media, links, emojis, and each member's top 5 words (stop words removed). The list scrolls; search finds anyone instantly.</p>
+  </section>
+
+  <section class="card" id="sec-words">
+    <h2><span class="dot"></span>Words</h2>
+    <p class="sub">The language of the chat: common words (stop words removed).</p>
+    <h3 style="margin:0 0 8px;font-size:14px">WordCloud</h3>
+    <div class="cloud-wrap"><canvas id="cloud" height="340"></canvas></div>
+    <div class="grid2" style="margin-top:18px">
+      <div style="grid-column:1/-1"><h3 style="margin:0 0 8px;font-size:14px">Most Common Words (Top 20)</h3><canvas class="chart" id="chWords" height="560"></canvas></div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-emoji">
+    <h2><span class="dot"></span>Emoji analysis</h2>
+    <p class="sub">Most used emojis across the (filtered) chat.</p>
+    <div class="grid2">
+      <div><canvas class="chart" id="chEmoji" height="300"></canvas></div>
+      <div><div class="emoji-grid" id="emojiGrid"></div></div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-sentiment">
+    <h2><span class="dot"></span>Sentiment &amp; emotion <span class="tag">Rule based: not a trained model</span></h2>
+    <p class="sub">Each message is scored with a small English + Hinglish word list (positive / negative words, plus six emotion lists). No ML model is used in this demo.</p>
+    <h3 style="margin:0 0 8px;font-size:14px">Sentiment</h3>
+    <div class="donut-row">
+      <canvas id="chSentDonut" width="190" height="190" style="width:190px;height:190px"></canvas>
+      <div class="donut-legend" id="sentLegend"></div>
+    </div>
+    <h3 style="margin:18px 0 4px;font-size:14px">Sentiment by member (share of their messages)</h3>
+    <p class="sub" id="sentMemberNote"></p>
+    <div class="sent-list" id="sentMemberList"></div>
+    <h3 style="margin:22px 0 8px;font-size:14px">Emotion</h3>
+    <p class="sub">Messages are matched against small word lists for six emotions. A message can match more than one emotion, or none.</p>
+    <div class="donut-row">
+      <canvas id="chEmoDonut" width="190" height="190" style="width:190px;height:190px"></canvas>
+      <div class="donut-legend" id="emoLegend"></div>
+    </div>
+  </section>
+
+  <section class="card" id="sec-psych">
+    <h2><span class="dot"></span>Person Psychology Insights <span class="tag">Rule based</span></h2>
+    <p class="sub">Rule based from chat counts and timing only. Not a clinical assessment or personality test. Based on the full chat: the filters above do not change these profiles or predictions.</p>
+    <div class="px-pick">
+      <label for="psychSelect">Member</label>
+      <select id="psychSelect" aria-label="Choose a member for psychology insights"></select>
+      <span class="px-count" id="psychCount"></span>
+    </div>
+    <div id="psychProfile"></div>
+    <h3 class="px-glance-h">All members at a glance</h3>
+    <div class="px-glance" id="psychOverview"></div>
+  </section>
+
+  <section class="card" id="sec-links">
+    <h2><span class="dot"></span>Links &amp; message length</h2>
+    <p class="sub">Which websites get shared, and how long messages usually are.</p>
+    <div class="grid2">
+      <div><h3 style="margin:0 0 8px;font-size:14px">Top shared domains</h3><canvas class="chart" id="chDomains" height="300"></canvas></div>
+      <div><h3 style="margin:0 0 8px;font-size:14px">Message length distribution</h3><canvas class="chart" id="chLength" height="300"></canvas><p class="sub" id="avgLen" style="margin-top:8px"></p></div>
+    </div>
+  </section>
+
+    <section class="card" id="sec-reply">
+    <h2><span class="dot"></span>Member engagement &amp; conversation starters</h2>
+    <p class="sub">Engagement score 0 to 100 combines talk share, starts, reply speed and active days. Reliability is replies within 5 minutes. Catalyst is messages answered within 10 minutes.</p>
+    <div id="fastestBox"></div>
+    <div class="table-scroll scroll-compact"><table class="compact" id="engageTable"><thead><tr><th>Member</th><th>Engagement</th><th>Reply reliability</th><th>Catalyst rate</th><th>Active days</th><th>Peak response window</th></tr></thead><tbody></tbody></table></div>
+    <h3 style="margin:12px 0 4px;font-size:14px">Conversation starters <span style="color:var(--muted);font-weight:400;font-size:12.5px">(after 6+ hours of silence)</span></h3>
+    <div class="starters-list" id="startersList"></div>
+  </section>
+
+  <section class="card" id="sec-export">
+    <h2><span class="dot"></span>Export</h2>
+    <p class="sub">Downloads contain counts only: never message text. Exports follow the current filters. The PDF button follows the Chat member filter at the top: when All members is selected it downloads the overall analysis report for the whole chat, and when a person is selected there it downloads that person's report. The Psychology insights selector only changes whose profile is shown and does not change the PDF. Both include a most used words image. The CSV has one row per user, with that user's full summary.</p>
+    <div class="export-row">
+      <button class="btn" id="dlPdf" type="button">Download overall report (PDF)</button>
+      <button class="btn alt" id="dlCsv" type="button">Download per user CSV (one row per user)</button>
+    </div>
+  </section>
+  </div>
+</main>
+
+<footer>
+  <p>WhatsApp Chat Analyzer: all analysis runs locally in your browser; your uploaded chat is never sent anywhere.</p>
+</footer>
+
+<script src="assets/jspdf.umd.min.js"></script>
+<script>
+/* jsPDF is bundled with this page (assets/jspdf.umd.min.js) so the PDF report
+   works with no network at all. The CDN copy below is only a last-resort
+   fallback if the bundled file somehow failed to load. */
+if (!window.jspdf || !window.jspdf.jsPDF){
+  var _pdfFallback=document.createElement("script");
+  _pdfFallback.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
+  document.head.appendChild(_pdfFallback);
+}
+</script>
+<script>
+"use strict";
+/* ============ Lexicons & stop words ============ */
+var STOP = new Set(("the a an and or but if then else of at by for with to in on is are was were be been it its this that these those i you he she we they me him her us them my your his their our mine yours am do does did have has had will would can could should not no yes so as from just very really also than too s t don ll re ve m d " +
+"hai hain hoon ho tha thi the nahi nahin bhi aur ya phir to mein ne ko ka ki ke se par ye yeh wo woh kya kyun kab kahan kaise acha achha theek hai na yar yaar bhai bro kal aaj abhi boht bohat bht zyada kuch bhi g ggg haan han hmm ok okay").split(/\s+/));
+var POS = new Set("good great amazing awesome excellent love loved happy best nice perfect wonderful fantastic brilliant superb enjoy enjoyed fun funny haha hahaha lol congrats congratulations thanks thank proud success successful win won beautiful smart helpful kind sweet brilliant zabardast shukriya mubarak khush acha achha best".split(/\s+/));
+var NEG = new Set("bad sad angry hate worst terrible awful problem issue error fail failed boring stupid difficult hard late sorry miss missed upset worried tension stress gussa dukh bura mushkil galat pareshani nakam".split(/\s+/));
+/* Urdu script sentiment words: tokens() reads the Arabic block, so
+   Urdu script messages score for sentiment and emotion exactly like
+   Latin script ones instead of silently counting as nothing. */
+"شکریہ اچھا اچھی اچھے مبارک خوش زبردست بہترین خوبصورت کامیاب مزہ مزے شاندار عمدہ محبت پیار پسند خوشی".split(/\s+/).forEach(function(w){ POS.add(w); });
+"افسوس برا بری مشکل غصہ ناراض غلط دکھ پریشان ناکام خراب تکلیف مایوس نفرت اداس".split(/\s+/).forEach(function(w){ NEG.add(w); });
+"ہے ہیں کا کی کے میں اور نے کو سے پر یہ وہ بھی نہیں تھا تھی تھے ایک ہو جو اب تک جب یا پھر".split(/\s+/).forEach(function(w){ STOP.add(w); });
+var EMOTIONS = {
+  Joy: "happy happiness joy enjoy fun funny haha hahaha lol laughing excited khush mazay hasi خوش مزہ مزے ہنسی خوشی".split(/\s+/),
+  Love: "love loved lovely sweetheart dear care miss pyar mohabbat pasand پیار محبت پسند".split(/\s+/),
+  Sadness: "sad cry crying tears upset dukh udaas rona miss missed alone hurt افسوس دکھ رونا اداس".split(/\s+/),
+  Anger: "angry anger hate stupid idiot gussa naraz annoyed furious nonsense bakwas غصہ ناراض بکواس".split(/\s+/),
+  Fear: "afraid fear scared worried tension worry dar darr lagta anxious nervous khatra ڈر خوف فکر".split(/\s+/),
+  Surprise: "wow surprise surprised shocking unbelievable omg really wow achanak hairan حیران واقعی اچانک".split(/\s+/)
+};
+var EMO_SETS = {}; Object.keys(EMOTIONS).forEach(function(k){ EMO_SETS[k]=new Set(EMOTIONS[k]); });
+var EMO_COLORS = {Joy:"#e8a33d",Love:"#d95f8b",Sadness:"#3d7ea6",Anger:"#d95f4b",Fear:"#7b5ea7",Surprise:"#25a55f"};
+var PALETTE = ["#128c7e","#3d7ea6","#e8a33d","#7b5ea7","#d95f8b","#25a55f","#d95f4b","#5b8c5a","#4a6fa5","#b08968"];
+var CLOUD_COLORS = ["#128c7e","#25a55f","#3d7ea6","#7b5ea7","#d9a514","#075e54","#2f9e44","#4a6fa5"];
+
+/* ============ Parser: Android 12h/24h + iOS brackets, multiline ============ */
+/* Both regexes MUST keep the same capture-group layout: parseChat reads fixed
+   indices for both: 1=day 2=month 3=year 4=hour 5=min 6=sec 7=am/pm 8=rest.
+   (The Android pattern previously had no seconds group, which shifted every
+   index and made real Android exports parse to zero messages.) */
+var RE_IOS = /^\[(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([aApP][mM])?\]\s*(.*)$/;
+var RE_AND = /^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4}),?\s+(\d{1,2}):(\d{2})(?::(\d{2}))?\s*([aApP][mM])?\s*-\s*(.*)$/;
+/* Date order is DETECTED, never silently assumed: if any date in the
+   export has a first number over 12 the file is day first; if any has
+   a second number over 12 it is month first (US style). Only when no
+   date in the whole file settles it do we fall back to day first, and
+   the caller is told the order was not certain so it can say so. */
+function detectDateFmt(lines){
+  var dmy=false, mdy=false;
+  for (var i=0;i<lines.length;i++){
+    var m=lines[i].match(RE_IOS) || lines[i].match(RE_AND);
+    if (m){ var a=+m[1], b=+m[2]; if (a>12 && b<=12) dmy=true; if (b>12 && a<=12) mdy=true; if (dmy && mdy) break; }
+  }
+  return {fmt:(mdy && !dmy)? "MDY" : "DMY", certain:(dmy || mdy)};
+}
+/* System lines are matched against the full WhatsApp templates, not
+   loose keywords. The old rule dropped any short message containing
+   "added", "left" or "removed", so an ordinary line like "I added
+   sugar" vanished. Now the action templates require a third person
+   actor (never I, you, we...) plus a short name or number as the
+   object, with no sentence words and no punctuation: real chat
+   sentences about adding, leaving or removing things stay messages. */
+function looksSystem(text){
+  var t=String(text).trim();
+  if (!t || t.length>110) return false;
+  if (/end-to-end encrypted/i.test(t)) return true;
+  if (/security code changed/i.test(t)) return true;
+  if (/created (the )?group/i.test(t)) return true;
+  if (/changed (the|this) group/i.test(t)) return true;
+  if (/changed the subject/i.test(t)) return true;
+  if (/joined using (this|the) group/i.test(t)) return true;
+  if (/\bwas added\b/i.test(t)) return true;
+  if (/^(this message|you) (was |were )?(deleted|edited)/i.test(t)) return true;
+  if (/\b(deleted|edited) this message\b/i.test(t)) return true;
+  var m=t.match(/^(.{1,40}?)\s+(added|removed|left)(\s+.+)?$/i);
+  if (m){
+    var actor=m[1].trim().toLowerCase();
+    if (/^(i|you|we|he|she|they|it|me|him|her|us|them)$/.test(actor)) return false;
+    var verb=m[2].toLowerCase(), obj=(m[3]||"").trim();
+    if (verb==="left") return !obj;
+    if (!obj) return false;
+    if (/[.!?,;:]/.test(obj)) return false;
+    if (/\b(the|a|an|to|in|on|at|for|with|from|of|my|your|his|her|their|our|some|more|it|this|that|and|or|but)\b/i.test(obj)) return false;
+    return obj.split(/\s+/).length<=4;
+  }
+  return false;
+}
+function toDate(d,m,y,h,mi,sec,ampm){
+  y=+y; if (y<100) y+=2000; h=+h;
+  if (ampm){ var ap=ampm.toLowerCase(); if (ap==="pm"&&h<12) h+=12; if (ap==="am"&&h===12) h=0; }
+  var dt=new Date(y, +m-1, +d, h, +mi, sec?+sec:0);
+  if (isNaN(dt.getTime()) || dt.getDate()!==+d || dt.getMonth()!==+m-1) { dt=new Date(y, +d-1, +m, h, +mi, sec?+sec:0); } // tolerate M/D/Y
+  return dt;
+}
+function parseChat(raw){
+  var lines = String(raw).replace(/^\uFEFF/, "").split(/\r?\n/), out=[], cur=null;
+  var df=detectDateFmt(lines);
+  function flush(){ if (cur) out.push(cur); }
+  lines.forEach(function(line){
+    line = line.replace(/^[\u200E\u200F]+/, ""); // invisible marks some exports prepend
+    var m = line.match(RE_IOS) || line.match(RE_AND);
+    if (m){
+      flush();
+      var rest = m[8]||"";
+      var dd = df.fmt==="MDY"? m[2] : m[1];
+      var mm = df.fmt==="MDY"? m[1] : m[2];
+      var dt = toDate(dd,mm,m[3],m[4],m[5],m[6],m[7]);
+      var ci = rest.indexOf(": ");
+      var user=null, text=rest, system=false;
+      if (ci>0 && ci<60){ user=rest.slice(0,ci).trim(); text=rest.slice(ci+2); }
+      if (!user){ system=true; }
+      else if (looksSystem(text)){ system=true; }
+      cur = {date:dt, user:system?null:user, text:system?"":text, media:/<media omitted>|image omitted|video omitted|audio omitted|document omitted|sticker omitted/i.test(text), system:system};
+    } else if (cur && !cur.system){ cur.text += "\n" + line; }
+  });
+  flush();
+  var res=out.filter(function(x){ return !x.system && x.user; });
+  res.dateFmt=df.fmt; res.dateCertain=df.certain;
+  return res;
+}
+
+/* ============ Text helpers (aggregates only: text itself is never rendered) ============ */
+var EMOJI_RE = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/gu;
+/* The Arabic block (U+0600 to U+06FF) is included so Urdu script words
+   count everywhere Latin words do: Total words, Top Words, the word
+   cloud and sentiment. Before this they matched nothing and vanished. */
+function tokens(text){ return (text.toLowerCase().match(/[a-z\u00C0-\u024F\u0600-\u06FF']+/g)||[]); }
+function wordsOf(text){ return tokens(text).filter(function(w){ return w.length>1; }); }
+function emojisOf(text){ return (text.match(EMOJI_RE)||[]).filter(function(e){ return e!=="️"; }); }
+function linksOf(text){ return text.match(/https?:\/\/[^\s]+|www\.[^\s]+/gi)||[]; }
+function domainOf(url){ try{ var h=url.replace(/^https?:\/\//i,"").replace(/^www\./i,"").split("/")[0]; return h.toLowerCase(); }catch(e){ return ""; } }
+function sentimentOf(ws){ var p=0,n=0; ws.forEach(function(w){ if(POS.has(w))p++; if(NEG.has(w))n++; }); return p>n?"positive":(n>p?"negative":"neutral"); }
+function emotionsOf(ws){ var hits={}; Object.keys(EMO_SETS).forEach(function(k){ hits[k]=0; }); ws.forEach(function(w){ Object.keys(EMO_SETS).forEach(function(k){ if(EMO_SETS[k].has(w)) hits[k]++; }); }); return hits; }
+function fmtNum(n){ return n.toLocaleString("en-US"); }
+function fmtDur(mins){ if (mins<1) return Math.round(mins*60)+" sec"; if (mins<60) return mins.toFixed(1)+" min"; if (mins<1440) return (mins/60).toFixed(1)+" hrs"; return (mins/1440).toFixed(1)+" days"; }
+function dayKey(d){ return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); }
+</script>
+
+<script>
+"use strict";
+/* ============ Canvas helpers ============ */
+function ctx2d(cv, hCss){
+  var w = cv.clientWidth || cv.parentElement.clientWidth || 600;
+  var dpr = window.devicePixelRatio||1;
+  cv.width = w*dpr; cv.height = hCss*dpr; cv.style.height = hCss+"px";
+  var c = cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0);
+  return {c:c, w:w, h:hCss};
+}
+function inkColor(){ return getComputedStyle(document.body).getPropertyValue("--muted")||"#5c6f6a"; }
+function lineColor(){ return getComputedStyle(document.body).getPropertyValue("--line")||"#dce5e1"; }
+function drawAxes(c, x0, y0, x1, y1, maxV, steps){
+  c.strokeStyle=lineColor(); c.fillStyle=inkColor(); c.font="11px sans-serif"; c.lineWidth=1;
+  for (var i=0;i<=steps;i++){ var y=y0-(y0-y1)*i/steps; c.beginPath(); c.moveTo(x0,y); c.lineTo(x1,y); c.stroke(); c.textAlign="right"; c.fillText(fmtNum(Math.round(maxV*i/steps)), x0-6, y+4); }
+}
+function barChartV(id, labels, values, color, hCss){
+  var cv=document.getElementById(id); var s=ctx2d(cv,hCss||220), c=s.c;
+  if (!values.length || Math.max.apply(null,values)===0){ c.fillStyle=inkColor(); c.font="13px sans-serif"; c.textAlign="left"; c.fillText("No data for the current filters.",8,20); return; }
+  var maxV=Math.max.apply(null,values), padL=38, padB=34, padT=10, bw=(s.w-padL-8)/values.length;
+  drawAxes(c,padL,s.h-padB,s.w-4,padT,maxV,4);
+  c.textAlign="center";
+  values.forEach(function(v,i){ var bh=(s.h-padB-padT)*(v/maxV), x=padL+i*bw+bw*0.18, y=s.h-padB-bh;
+    c.fillStyle=color; c.fillRect(x,y,bw*0.64,bh);
+    c.fillStyle=inkColor(); c.font="10.5px sans-serif";
+    var lbl=labels[i]; if (bw<34 && labels.length>12){ if (i%2===0) c.fillText(lbl, x+bw*0.32, s.h-padB+14); }
+    else c.fillText(lbl, x+bw*0.32, s.h-padB+14);
+    if (v>0){ c.fillStyle=inkColor(); c.fillText(fmtNum(v), x+bw*0.32, y-4); }
+  });
+}
+function lineChart(id, labels, values, hCss){
+  var cv=document.getElementById(id); var s=ctx2d(cv,hCss||220), c=s.c;
+  if (!values.length){ c.fillStyle=inkColor(); c.font="13px sans-serif"; c.fillText("No data for the current filters.",8,20); return; }
+  var maxV=Math.max.apply(null,values.concat([1])), padL=38, padB=34, padT=12;
+  drawAxes(c,padL,s.h-padB,s.w-6,padT,maxV,4);
+  var stepX = values.length>1 ? (s.w-padL-12)/(values.length-1) : 0;
+  c.strokeStyle="#128c7e"; c.lineWidth=2; c.beginPath();
+  values.forEach(function(v,i){ var x=padL+i*stepX, y=s.h-padB-(s.h-padB-padT)*(v/maxV); i===0?c.moveTo(x,y):c.lineTo(x,y); });
+  c.stroke();
+  c.fillStyle="rgba(37,211,102,.18)"; c.lineTo(padL+(values.length-1)*stepX, s.h-padB); c.lineTo(padL, s.h-padB); c.closePath(); c.fill();
+  c.fillStyle="#075e54"; values.forEach(function(v,i){ var x=padL+i*stepX, y=s.h-padB-(s.h-padB-padT)*(v/maxV); c.beginPath(); c.arc(x,y,2.6,0,7); c.fill(); });
+  c.fillStyle=inkColor(); c.font="10.5px sans-serif"; c.textAlign="center";
+  var skip=Math.ceil(labels.length/8)||1;
+  labels.forEach(function(l,i){ if (i%skip===0) c.fillText(l, padL+i*stepX, s.h-padB+14); });
+}
+function barChartH(id, items, color, hCss, fmtVal, padROpt, exactAxis){
+  var cv=document.getElementById(id); var s=ctx2d(cv,hCss||300), c=s.c;
+  if (!items.length){ c.fillStyle=inkColor(); c.font="13px sans-serif"; c.fillText("No data for the current filters.",8,20); return; }
+  var maxV=Math.max.apply(null, items.map(function(x){return x.v;}))||1;
+  /* Dynamic x-axis for Most Common Words (exactAxis): the axis limit is the
+     TOP WORD's own count, taken from the real word rows only. The folded
+     "Others (… more)" row is a SUM of every remaining word, so it must never
+     set the scale: otherwise the axis ends at that sum instead of the top
+     word. If the top word counts 118, axisMax is 118: the axis, its final
+     tick and its gridlines all end at 118, with no rounding-up and no
+     headroom. Any other chat/filter rescales to its own top word. */
+  var axisMax = maxV;
+  if (exactAxis){
+    var topReal=0;
+    items.forEach(function(x){ if (!x.other && x.v>topReal) topReal=x.v; });
+    if (topReal>0) axisMax=topReal;
+  }
+  var rowH=s.h/items.length, padL=Math.min(150, Math.max(70, s.w*0.28)), padR=padROpt||52, plotW=s.w-padL-padR;
+  c.font="12px sans-serif";
+  items.forEach(function(it,i){ var y=i*rowH+rowH*0.22, bh=rowH*0.56, bw=Math.min(plotW*(it.v/axisMax), plotW);
+    c.fillStyle=inkColor(); c.textAlign="right"; var lbl=it.label; if (c.measureText(lbl).width>padL-8){ while(lbl.length>3 && c.measureText(lbl+"…").width>padL-8) lbl=lbl.slice(0,-1); lbl+="…"; }
+    c.fillText(lbl, padL-8, y+bh*0.72);
+    c.fillStyle=typeof color==="function"?color(i,it):color; c.fillRect(padL, y, Math.max(bw,2), bh);
+    c.fillStyle=inkColor(); c.textAlign="left"; c.fillText(fmtVal?fmtVal(it.v):fmtNum(it.v), padL+bw+7, y+bh*0.72);
+  });
+  c.strokeStyle=lineColor(); [0.25,0.5,0.75,1].forEach(function(f){ var x=padL+(s.w-padL-padR)*f; c.beginPath(); c.moveTo(x,0); c.lineTo(x,s.h-14); c.stroke(); c.fillStyle=inkColor(); c.font="10.5px sans-serif"; c.textAlign="center"; c.fillText(fmtNum(Math.round(axisMax*f)), x, s.h-2); });
+  if (exactAxis){
+    /* Bottom axis line + tick marks spanning the plot width; the line ends
+       exactly at axisMax (the top word's count): nothing beyond it. */
+    var plotR=padL+(s.w-padL-padR), axisY=s.h-14;
+    c.strokeStyle=inkColor(); c.lineWidth=1; c.beginPath(); c.moveTo(padL,axisY); c.lineTo(plotR,axisY); c.stroke();
+    [0,0.25,0.5,0.75,1].forEach(function(f){ var x=padL+(s.w-padL-padR)*f; c.beginPath(); c.moveTo(x,axisY); c.lineTo(x,axisY+4); c.stroke(); });
+    c.fillStyle=inkColor(); c.font="10.5px sans-serif"; c.textAlign="center"; c.fillText("0", padL, s.h-2);
+  }
+}
+function donut(id, parts){
+  var cv=document.getElementById(id); var dpr=window.devicePixelRatio||1;
+  cv.width=190*dpr; cv.height=190*dpr; var c=cv.getContext("2d"); c.setTransform(dpr,0,0,dpr,0,0);
+  var total=parts.reduce(function(a,p){return a+p.v;},0), cx=95, cy=95, r=78, inner=46;
+  if (!total){ c.fillStyle=inkColor(); c.font="13px sans-serif"; c.textAlign="center"; c.fillText("No data", cx, cy); return; }
+  var a=-Math.PI/2;
+  parts.forEach(function(p){ if(!p.v) return; var sweep=p.v/total*Math.PI*2; c.beginPath(); c.arc(cx,cy,r,a,a+sweep); c.arc(cx,cy,inner,a+sweep,a,true); c.closePath(); c.fillStyle=p.color; c.fill(); a+=sweep; });
+  c.fillStyle=inkColor(); c.font="bold 17px sans-serif"; c.textAlign="center"; c.fillText(fmtNum(total), cx, cy+2);
+  c.font="11px sans-serif"; c.fillText("total", cx, cy+18);
+}
+function legendHTML(parts, total){
+  return parts.map(function(p){ var pct=total? (p.v/total*100).toFixed(1):"0.0"; return '<div><span class="sw" style="background:'+p.color+'"></span>'+escapeHTML(p.label)+': <b>'+fmtNum(p.v)+'</b> ('+pct+'%)</div>'; }).join("");
+}
+/* Keep donuts readable at any scale: keep the top `maxSlices` slices, fold the
+   rest into "Others", and also fold any slice under 2% into "Others" so a tiny
+   or hugely skewed chat never produces cramped slivers or a giant legend. */
+function groupDonut(parts, maxSlices, mergeSmall){
+  var total=parts.reduce(function(a,p){return a+p.v;},0);
+  if (!total) return parts.slice();
+  var sorted=parts.slice().sort(function(a,b){return b.v-a.v;});
+  var keep=[], otherV=0;
+  sorted.forEach(function(p, i){
+    if (i<maxSlices && (!mergeSmall || p.v/total>=0.02 || keep.length<2)) keep.push(p);
+    else otherV+=p.v;
+  });
+  if (otherV>0) keep.push({label:"Others", v:otherV, color:"#9db3ab"});
+  return keep;
+}
+/* Same top-N + Others rule for horizontal bar lists. */
+function withOthers(items, n, otherColor){
+  if (items.length<=n) return items;
+  var rest=items.slice(n).reduce(function(a,x){return a+x.v;},0);
+  var out=items.slice(0,n);
+  if (rest>0) out.push({label:"Others ("+(items.length-n)+" more)", v:rest, other:true});
+  return out;
+}
+
+/* ============ WordCloud (spiral placement on canvas) ============ */
+function drawCloud(items){
+  var cv=document.getElementById("cloud"); var s=ctx2d(cv,340), c=s.c;
+  c.fillStyle="#ffffff"; c.fillRect(0,0,s.w,s.h);
+  if (!items.length){ c.fillStyle="#5c6f6a"; c.font="13px sans-serif"; c.fillText("No words for the current filters.",10,22); return; }
+  var top=items.slice(0,60), maxV=top[0].v, placed=[];
+  top.forEach(function(it,idx){
+    var size = 13 + (it.v/maxV)*44;
+    c.font="700 "+size+"px 'Segoe UI',sans-serif";
+    var w=c.measureText(it.label).width, h=size*0.82, rot=(idx%7===3)?-Math.PI/2:0;
+    var bw = rot? h:w, bh = rot? w:h;
+    var cx=s.w/2, cy=s.h/2, done=false;
+    for (var t=0; t<900 && !done; t++){
+      var ang=t*0.55, rad=2.2*t*0.55;
+      var x=cx+rad*Math.cos(ang)*1.5 - bw/2, y=cy+rad*Math.sin(ang) - bh/2;
+      if (x<4||y<4||x+bw>s.w-4||y+bh>s.h-4) continue;
+      var hit=false;
+      for (var j=0;j<placed.length;j++){ var p=placed[j]; if (x<p.x+p.w+2 && x+bw>p.x-2 && y<p.y+p.h+2 && y+bh>p.y-2){ hit=true; break; } }
+      if (hit) continue;
+      placed.push({x:x,y:y,w:bw,h:bh});
+      c.save(); c.translate(x+bw/2, y+bh/2); c.rotate(rot); c.fillStyle=CLOUD_COLORS[idx%CLOUD_COLORS.length]; c.textAlign="center"; c.textBaseline="middle"; c.fillText(it.label,0,0); c.restore();
+      done=true;
+    }
+  });
+}
+
+/* ============ State & filtering ============ */
+var ALL = [], lastStats = null, SOURCE = "";
+/* Psychology cache: every member profile and predicted type is computed
+   ONCE from the FULL unfiltered chat (all members, all messages) and
+   cached here. The top member filter and the date filters only choose
+   WHICH member profile is displayed; they never recompute a prediction
+   from filtered data, so the same member always shows the exact same
+   primary type, top 3 and sign counts in every view. The cache is keyed
+   on the ALL array itself: loading a new chat replaces ALL, which
+   automatically invalidates the cache. */
+var PSYCH_CACHE = null;
+function psychStats(){
+  if (!ALL.length) return null;
+  if (PSYCH_CACHE && PSYCH_CACHE.src===ALL) return PSYCH_CACHE.st;
+  var st=compute(ALL);
+  PSYCH_CACHE={src:ALL, st:st, map:{}};
+  return st;
+}
+function psychFor(name){
+  var st=psychStats(); if (!st) return null;
+  if (!(name in PSYCH_CACHE.map)){
+    var p=psychProfile(name, st);
+    PSYCH_CACHE.map[name]= p? {p:p, pt:predictType(p, st)} : null;
+  }
+  return PSYCH_CACHE.map[name];
+}
+function filtered(){
+  var u=document.getElementById("userFilter").value;
+  var f=document.getElementById("dateFrom").value, t=document.getElementById("dateTo").value;
+  return ALL.filter(function(m){
+    if (u!=="__all__" && m.user!==u) return false;
+    var k=dayKey(m.date);
+    if (f && k<f) return false;
+    if (t && k>t) return false;
+    return true;
+  });
+}
+
+/* ============ Compute everything from a message list ============ */
+function compute(msgs){
+  var st={total:msgs.length, words:0, media:0, links:0, users:{}, daily:{}, monthly:{}, hours:new Array(24).fill(0), weekdays:new Array(7).fill(0), heat:[], wordCount:{}, emojiCount:{}, domains:{}, lenBuckets:[0,0,0,0], lenSum:0, sent:{positive:0,neutral:0,negative:0}, sentUser:{}, emo:{}, emoUser:{}, userWords:{}, userMonthSent:{}, userEmojis:{}, streak:{len:0,from:"",to:""}};
+  for (var i=0;i<7;i++){ st.heat.push(new Array(24).fill(0)); }
+  Object.keys(EMO_SETS).forEach(function(k){ st.emo[k]=0; });
+  msgs.forEach(function(m){
+    var isPlaceholder=/<media omitted>|image omitted|video omitted|audio omitted|document omitted|sticker omitted/i.test(m.text);
+    var effText=isPlaceholder?"":m.text;
+    var ws=wordsOf(effText), all=tokens(effText);
+    st.words+=ws.length; st.lenSum+=ws.length;
+    if (m.media) st.media++;
+    var lk=linksOf(m.text); st.links+=lk.length;
+    lk.forEach(function(u){ var d=domainOf(u); if(d) st.domains[d]=(st.domains[d]||0)+1; });
+    var dk=dayKey(m.date); st.daily[dk]=(st.daily[dk]||0)+1;
+    var mk=dk.slice(0,7); st.monthly[mk]=(st.monthly[mk]||0)+1;
+    st.hours[m.date.getHours()]++; st.weekdays[m.date.getDay()]++; st.heat[m.date.getDay()][m.date.getHours()]++;
+    var u=st.users[m.user]||(st.users[m.user]={msgs:0,words:0,media:0,links:0,emojis:0,days:{},hours:new Array(24).fill(0),weekdays:new Array(7).fill(0),questions:0,lenBuckets:[0,0,0,0]});
+    u.msgs++; u.words+=ws.length; if(m.media)u.media++; u.links+=lk.length; u.days[dk]=1;
+    u.hours[m.date.getHours()]++; u.weekdays[m.date.getDay()]++; if (effText.indexOf("?")>=0) u.questions++;
+    var em=emojisOf(m.text); u.emojis+=em.length; em.forEach(function(e){ st.emojiCount[e]=(st.emojiCount[e]||0)+1; });
+    var ue=st.userEmojis[m.user]||(st.userEmojis[m.user]={}); em.forEach(function(e){ ue[e]=(ue[e]||0)+1; });
+    var clean=all.filter(function(w){ return !STOP.has(w) && w.length>2; });
+    clean.forEach(function(w){ st.wordCount[w]=(st.wordCount[w]||0)+1; });
+    var uw=st.userWords[m.user]||(st.userWords[m.user]={});
+    clean.forEach(function(w){ uw[w]=(uw[w]||0)+1; });
+    var wc=ws.length; var bi=wc<=5?0:(wc<=15?1:(wc<=40?2:3)); st.lenBuckets[bi]++; u.lenBuckets[bi]++;
+    var s=sentimentOf(all); st.sent[s]++;
+    var su=st.sentUser[m.user]||(st.sentUser[m.user]={positive:0,neutral:0,negative:0}); su[s]++;
+    var ums=st.userMonthSent[m.user]||(st.userMonthSent[m.user]={}); var umo=ums[mk]||(ums[mk]={positive:0,neutral:0,negative:0}); umo[s]++;
+    var eh=emotionsOf(all), eu=st.emoUser[m.user]||(st.emoUser[m.user]={Joy:0,Love:0,Sadness:0,Anger:0,Fear:0,Surprise:0});
+    Object.keys(eh).forEach(function(k){ if(eh[k]>0){ st.emo[k]++; eu[k]++; } });
+  });
+  /* reply times + starters on the chronological full stream given */
+  var sorted=msgs.slice().sort(function(a,b){return a.date-b.date;});
+  st.reply={}, st.starters={};
+  for (var i2=1;i2<sorted.length;i2++){
+    var prev=sorted[i2-1], cur=sorted[i2], gapMin=(cur.date-prev.date)/60000;
+    if (gapMin>=360){ st.starters[cur.user]=(st.starters[cur.user]||0)+1; }
+    if (cur.user!==prev.user && gapMin>0 && gapMin<=720){
+      var r=st.reply[cur.user]||(st.reply[cur.user]=[]); r.push(gapMin);
+    }
+  }
+  if (sorted.length) st.starters[sorted[0].user]=(st.starters[sorted[0].user]||0)+1;
+  /* Engagement extras, all from the same chronological stream:
+     replyHours: each member's reply gaps bucketed by the hour of their
+       reply (for the peak response window);
+     catalyst: for each message, did the next message from someone else
+       arrive within 10 minutes? (scan capped at the next 60 messages);
+     interact: adjacency counts: who messages right before/after whom. */
+  st.replyHours={}, st.catalyst={}, st.interact={};
+  for (var i3=1;i3<sorted.length;i3++){
+    var pv=sorted[i3-1], cu=sorted[i3], gp=(cu.date-pv.date)/60000;
+    if (cu.user!==pv.user){
+      var ip=st.interact[pv.user]||(st.interact[pv.user]={}); ip[cu.user]=(ip[cu.user]||0)+1;
+      var ic=st.interact[cu.user]||(st.interact[cu.user]={}); ic[pv.user]=(ic[pv.user]||0)+1;
+      if (gp>0 && gp<=720){
+        var rh=st.replyHours[cu.user];
+        if (!rh){ rh=st.replyHours[cu.user]=[]; for (var hh=0;hh<24;hh++) rh.push([]); }
+        rh[cu.date.getHours()].push(gp);
+      }
+    }
+  }
+  for (var i4=0;i4<sorted.length;i4++){
+    var me=sorted[i4];
+    for (var j4=i4+1;j4<sorted.length && j4<=i4+60;j4++){
+      if (sorted[j4].user!==me.user){
+        var ct=st.catalyst[me.user]||(st.catalyst[me.user]={got:0,tot:0}); ct.tot++;
+        if ((sorted[j4].date-me.date)/60000<=10) ct.got++;
+        break;
+      }
+    }
+  }
+  /* longest active streak: most consecutive days with at least one message */
+  var dkSorted=Object.keys(st.daily).sort();
+  if (dkSorted.length){
+    var bestLen=1, bestFrom=dkSorted[0], bestTo=dkSorted[0], runLen=1, runFrom=dkSorted[0];
+    for (var di=1; di<dkSorted.length; di++){
+      var prevD=new Date(dkSorted[di-1]+"T12:00:00"), curD=new Date(dkSorted[di]+"T12:00:00");
+      if (Math.round((curD-prevD)/86400000)===1){ runLen++; }
+      else { runLen=1; runFrom=dkSorted[di]; }
+      if (runLen>bestLen){ bestLen=runLen; bestFrom=runFrom; bestTo=dkSorted[di]; }
+    }
+    st.streak={len:bestLen, from:bestFrom, to:bestTo};
+  }
+  return st;
+}
+function sortedItems(obj, n){ return Object.keys(obj).map(function(k){return {label:k,v:obj[k]};}).sort(function(a,b){return b.v-a.v;}).slice(0,n||999); }
+
+/* ============ Render ============ */
+function render(){
+  document.body.classList.toggle("no-data", !ALL.length);
+  document.body.classList.toggle("has-data", !!ALL.length);
+  updatePdfBtn();
+  var msgs=filtered(), st=compute(msgs); lastStats=st;
+  var days=Object.keys(st.daily).length||1;
+  var bestDay="No data", bestDaySub="";
+  var bd=sortedItems(st.daily,1)[0];
+  if (bd){ var d=new Date(bd.label+"T12:00:00"); bestDay=d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"}); bestDaySub=fmtNum(bd.v)+" messages"; }
+  var bestHour="No data", bh=0; st.hours.forEach(function(v,i){ if(v>st.hours[bh]) bh=i; });
+  if (st.total) bestHour=(bh%12||12)+" "+(bh<12?"AM":"PM");
+  var kpis=[
+    {v:fmtNum(st.total),l:"Total messages"},{v:fmtNum(st.words),l:"Total words"},
+    {v:fmtNum(st.media),l:"Media shared"},{v:fmtNum(st.links),l:"Links shared"},
+    {v:(st.total/days).toFixed(1),l:"Average messages / day"},
+    {v:bestDay,l:"Most active day",s:bestDaySub},{v:bestHour,l:"Most active hour",s:st.total?fmtNum(st.hours[bh])+" messages":""},
+    {v:st.streak.len? (fmtNum(st.streak.len)+(st.streak.len===1?" day":" days")) : "No data", l:"Longest active streak", s:(st.streak.len>1? (new Date(st.streak.from+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})+" to "+new Date(st.streak.to+"T12:00:00").toLocaleDateString("en-GB",{day:"numeric",month:"short"})) : (st.streak.len===1?"single day":""))}
+  ];
+  document.getElementById("kpis").innerHTML=kpis.map(function(k){ return '<div class="kpi"><div class="v">'+k.v+'</div><div class="l">'+k.l+'</div>'+(k.s?'<div class="s">'+k.s+'</div>':"")+'</div>'; }).join("");
+  /* Timeline */
+  var dKeys=Object.keys(st.daily).sort();
+  lineChart("chDaily", dKeys.map(function(k){ return k.slice(5); }), dKeys.map(function(k){ return st.daily[k]; }));
+  var mKeys=Object.keys(st.monthly).sort();
+  barChartV("chMonthly", mKeys.map(function(k){ var d=new Date(k+"-02T12:00:00"); return d.toLocaleDateString("en-GB",{month:"short",year:"2-digit"}); }), mKeys.map(function(k){ return st.monthly[k]; }), "#128c7e");
+  /* Patterns */
+  barChartV("chHour", st.hours.map(function(_,i){ return i; }), st.hours, "#3d7ea6");
+  barChartV("chWeekday", ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"], st.weekdays, "#128c7e");
+  var maxHeat=1; st.heat.forEach(function(r){ r.forEach(function(v){ if(v>maxHeat)maxHeat=v; }); });
+  var hm='<div></div>'+st.hours.map(function(_,h){ return '<div class="cl">'+(h%3===0?h:"")+'</div>'; }).join("");
+  var dayNames=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+  st.heat.forEach(function(row,di){ hm+='<div class="rl">'+dayNames[di]+'</div>'; row.forEach(function(v){ var f=v/maxHeat; var bg=f===0?"var(--green-soft)":("rgba(18,140,126,"+(0.15+f*0.85)+")"); hm+='<div class="cell" title="'+dayNames[di]+' '+di+': '+v+' messages" style="background:'+bg+'"></div>'; }); });
+  document.getElementById("heatmap").innerHTML=hm;
+  /* Members: donut stays readable at any group size: top 8 + "Others" */
+  var uItems=sortedItems(Object.fromEntries(Object.keys(st.users).map(function(k){ return [k, st.users[k].msgs]; })));
+  var allParts=uItems.map(function(it,i){ return {label:it.label, v:it.v, color:PALETTE[i%PALETTE.length]}; });
+  var parts=groupDonut(allParts, 8, false);
+  donut("chMemberDonut", parts); document.getElementById("memberLegend").innerHTML=legendHTML(parts, st.total);
+  document.getElementById("memberDonutNote").textContent = uItems.length>8 ? ("Donut shows the top 8 members: the other "+(uItems.length-8)+" are combined as \u201COthers\u201D. Every member is listed in the All members list below.") : "";
+  document.getElementById("memberCountHint").textContent = uItems.length? (fmtNum(uItems.length)+(uItems.length===1?" member":" members")+": everyone is in the list below; scroll or search to find someone") : "";
+  /* All members: every member as a card: avatar initials, rank, share bar,
+     full stat boxes and top-5-words chips. Works for 3 members or 150+. */
+  document.getElementById("memberListCount").textContent = uItems.length? (fmtNum(uItems.length)+(uItems.length===1?" member":" members")+" · everyone included") : "";
+  var memberHTML=uItems.map(function(it, idx){
+    var u=st.users[it.label]; var share=st.total?(u.msgs/st.total*100):0;
+    var initials=it.label.trim().split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("")||"?";
+    var color=PALETTE[idx%PALETTE.length];
+    var top=sortedItems(st.userWords[it.label]||{}, 5);
+    var chips=top.length? top.map(function(w){ return '<span class="wchip">'+escapeHTML(w.label)+' <b>×'+fmtNum(w.v)+'</b></span>'; }).join("") : '<span style="color:var(--muted);font-size:12px">No words counted</span>';
+    return '<article class="mcard">'
+      +'<div class="mcard-top"><span class="avatar" style="background:'+color+'">'+escapeHTML(initials)+'</span>'
+      +'<div class="mname"><b title="'+escapeHTML(it.label)+'">'+escapeHTML(it.label)+'</b><span>#'+(idx+1)+' · '+share.toFixed(1)+'% of all messages</span></div>'
+      +'<div class="mcount"><b>'+fmtNum(u.msgs)+'</b><span>messages</span></div></div>'
+      +'<div class="mshare"><span style="width:'+Math.max(share,1.5)+'%;background:'+color+'"></span></div>'
+      +'<div class="mstats">'
+      +'<div><b>'+fmtNum(u.words)+'</b><span>Words</span></div>'
+      +'<div><b>'+(u.msgs?(u.words/u.msgs).toFixed(1):"0")+'</b><span>Avg / msg</span></div>'
+      +'<div><b>'+fmtNum(u.media)+'</b><span>Media</span></div>'
+      +'<div><b>'+fmtNum(u.links)+'</b><span>Links</span></div>'
+      +'<div><b>'+fmtNum(u.emojis)+'</b><span>Emojis</span></div></div>'
+      +'<div class="mwords"><span class="mw-label">Top words</span><div class="word-chips">'+chips+'</div></div>'
+      +'</article>';
+  }).join("");
+  document.getElementById("memberList").innerHTML = memberHTML
+    ? memberHTML+'<p class="empty" id="memberNoMatch" style="display:none;padding:16px">No member matches your search.</p>'
+    : '<p class="empty" style="padding:16px">No data for the current filters.</p>';
+  applyMemberSearch();
+  /* Words */
+  var wItems=sortedItems(st.wordCount, 80);
+  drawCloud(wItems);
+  barChartH("chWords", withOthers(wItems,19), function(i,it){ return it.other? "#9db3ab" : "#3d7ea6"; }, 560, null, 40, true);
+  /* Emoji */
+  var eItems=sortedItems(st.emojiCount, 40);
+  barChartH("chEmoji", withOthers(eItems,9), function(i,it){ return it.other? "#9db3ab" : "#e8a33d"; }, 300);
+  document.getElementById("emojiGrid").innerHTML=eItems.slice(0,10).map(function(it){ return '<div class="emoji-item"><span style="font-size:22px">'+it.label+'</span><b>× '+fmtNum(it.v)+'</b></div>'; }).join("") || '<p class="empty">No emojis in the current selection.</p>';
+  /* Links & length */
+  barChartH("chDomains", withOthers(sortedItems(st.domains,60),9), function(i,it){ return it.other? "#9db3ab" : "#7b5ea7"; }, 300);
+  barChartV("chLength", ["Short (0 to 5)","Medium (6 to 15)","Long (16 to 40)","Very long (40+)"], st.lenBuckets, "#128c7e", 300);
+  document.getElementById("avgLen").textContent = st.total? ("Average message length: "+(st.words/st.total).toFixed(1)+" words") : "";
+  /* Sentiment: slices under 2% fold into "Other" so a very skewed chat (e.g. 95% neutral) still renders cleanly */
+  var sParts=[{label:"Positive",v:st.sent.positive,color:"#25a55f"},{label:"Neutral",v:st.sent.neutral,color:"#9db3ab"},{label:"Negative",v:st.sent.negative,color:"#d95f4b"}];
+  var sGrouped=groupDonut(sParts, 3, true);
+  donut("chSentDonut", sGrouped); document.getElementById("sentLegend").innerHTML=legendHTML(sGrouped, st.total);
+  renderSentMembers(st);
+  renderPsych(st);
+  /* Emotion: same grouping rule */
+  var eParts=Object.keys(EMO_SETS).map(function(k){ return {label:k, v:st.emo[k], color:EMO_COLORS[k]}; });
+  var emoTotal=eParts.reduce(function(a,p){return a+p.v;},0);
+  var eGrouped=groupDonut(eParts, 6, true);
+  donut("chEmoDonut", eGrouped); document.getElementById("emoLegend").innerHTML=legendHTML(eGrouped, emoTotal)+'<div style="color:var(--muted);font-size:12px">Percentages are of messages matching at least one emotion. Emotions under 2% are combined as \u201COthers\u201D.</div>';
+  /* Engagement & starters */
+  var rRows=Object.keys(st.reply).map(function(name){ var arr=st.reply[name].slice().sort(function(a,b){return a-b;}); var avg=arr.reduce(function(a,b){return a+b;},0)/arr.length; var med=arr[Math.floor(arr.length/2)]; return {name:name, n:arr.length, avg:avg, med:med}; }).sort(function(a,b){return a.avg-b.avg;});
+  document.getElementById("fastestBox").innerHTML = rRows.length? '<div class="highlight compact">⚡ <b>Fastest replier: '+escapeHTML(rRows[0].name)+'</b>: average reply in '+fmtDur(rRows[0].avg)+' across '+fmtNum(rRows[0].n)+' replies.</div>' : '<div class="highlight compact">Not enough back and forth replies in the current selection to measure reply time.</div>';
+  var eRows=Object.keys(st.users).map(function(name){
+    var eng=engagementOf(name, st);
+    var reps=st.reply[name]||[];
+    var rel=reps.length? Math.round(reps.filter(function(v){ return v<=5; }).length/reps.length*100) : null;
+    var cat=st.catalyst[name];
+    var catPct=(cat&&cat.tot)? Math.round(cat.got/cat.tot*100) : null;
+    return {name:name, eng:eng? eng.score:0, rel:rel, relN:reps.length, cat:catPct,
+      days:Object.keys(st.users[name].days||{}).length, pw:peakResponseWindow(name, st)};
+  }).sort(function(a,b){ return b.eng-a.eng; });
+  document.querySelector("#engageTable tbody").innerHTML=eRows.map(function(r){
+    return "<tr><td><b>"+escapeHTML(r.name)+"</b></td>"
+      +"<td><span class=\"eng-cell\"><b>"+r.eng+"</b><span class=\"dim-bar\"><span style=\"width:"+r.eng+"%\"></span></span></span></td>"
+      +"<td>"+(r.rel===null? "No data" : r.rel+"% <span style=\"color:var(--muted)\">of "+fmtNum(r.relN)+" replies</span>")+"</td>"
+      +"<td>"+(r.cat===null? "No data" : r.cat+"%")+"</td>"
+      +"<td>"+fmtNum(r.days)+"</td>"
+      +"<td>"+(r.pw? escapeHTML(r.pw.label)+" <span style=\"color:var(--muted)\">· median "+fmtDur(r.pw.med)+"</span>" : "No data")+"</td></tr>";
+  }).join("") || '<tr><td colspan="6" class="empty">No data for the current filters.</td></tr>';
+  var stItems=sortedItems(st.starters,60);
+  var stTot=stItems.reduce(function(a,x){ return a+x.v; },0)||1;
+  var stMax=stItems.length? stItems[0].v : 1;
+  var stTop=stItems.slice(0,8);
+  if (stItems.length>8){ var restV=stItems.slice(8).reduce(function(a,x){ return a+x.v; },0); if (restV>0) stTop.push({label:"Others ("+(stItems.length-8)+" more)", v:restV}); }
+  document.getElementById("startersList").innerHTML = stTop.length? stTop.map(function(it){ return '<div class="starter-row"><span class="nm" title="'+escapeHTML(it.label)+'">'+escapeHTML(it.label)+'</span><span class="sbar"><span style="width:'+Math.max(2, Math.round(it.v/stMax*100))+'%"></span></span><span class="ct">'+fmtNum(it.v)+' starts \u00B7 '+(it.v/stTot*100).toFixed(1)+'%</span></div>'; }).join("") : '<p class="empty" style="padding:4px 0">No conversation starters in the current selection.</p>';
+  /* status */
+  document.getElementById("statusLine").textContent = ALL.length? ((SOURCE? SOURCE+": ":"")+fmtNum(ALL.length)+" messages · "+Object.keys(computeUsers()).length+" members · showing "+fmtNum(msgs.length)) : "No chat loaded: upload a WhatsApp .txt export to begin.";
+}
+/* ============ Engagement helpers (shared by the engagement table and
+   the psychology profile) ============ */
+function medianOf(arr){ if (!arr || !arr.length) return null; var s=arr.slice().sort(function(a,b){return a-b;}); return s[Math.floor(s.length/2)]; }
+/* Engagement score 0-100: message share (35%), conversation starts (25%),
+   reply speed (20%) and active days (20%): share and starts judged
+   against this chat's strongest member, so the score means "how close to
+   the most engaged pattern in THIS chat", not an absolute grade. */
+function engagementOf(name, st){
+  var u=st.users[name]; if (!u) return null;
+  var startTot=0, maxShare=0, maxStart=0;
+  Object.keys(st.users).forEach(function(k){ startTot+=st.starters[k]||0; var s=st.total? st.users[k].msgs/st.total*100:0; if (s>maxShare) maxShare=s; });
+  Object.keys(st.users).forEach(function(k){ var ss=startTot? (st.starters[k]||0)/startTot*100:0; if (ss>maxStart) maxStart=ss; });
+  function cl(v){ return Math.max(0, Math.min(100, Math.round(v))); }
+  var share=st.total? u.msgs/st.total*100:0;
+  var starterShare=startTot? (st.starters[name]||0)/startTot*100:0;
+  var repMed=medianOf(st.reply[name]||[]);
+  var pShare=maxShare? cl(share/maxShare*100):0;
+  var pStart=maxStart? cl(starterShare/maxStart*100):0;
+  var pReply=repMed===null? 40 : cl(100-repMed/2);
+  var totalDays=Object.keys(st.daily).length||1;
+  var pActive=cl(Object.keys(u.days||{}).length/totalDays*100);
+  return {score:Math.round(0.35*pShare+0.25*pStart+0.20*pReply+0.20*pActive), share:pShare, starters:pStart, reply:pReply, active:pActive};
+}
+/* The two-hour window in which a member's replies are fastest
+   (lowest median gap, needs at least 3 replies inside the window). */
+function peakResponseWindow(name, st){
+  var rh=st.replyHours&&st.replyHours[name]; if (!rh) return null;
+  var best=null;
+  for (var h=0;h<24;h++){
+    var arr=rh[h].concat(rh[(h+1)%24]);
+    if (arr.length>=3){ var med=medianOf(arr); if (med!==null && (!best || med<best.med)) best={h:h, med:med, n:arr.length}; }
+  }
+  if (!best) return null;
+  return {label:fmtHour(best.h)+" to "+fmtHour((best.h+2)%24), med:best.med, n:best.n};
+}
+/* Decision style: questions asked vs measured replies given. */
+function decisionStyle(asks, answers){
+  if (asks>=5 && asks>=answers*1.5) return {label:"Curious: asks a lot", why:"Asks "+fmtNum(asks)+" questions and replies "+fmtNum(answers)+" times: wants to know what everyone thinks first"};
+  if (answers>=5 && answers>=asks*1.5) return {label:"Good Listener: answers a lot", why:"Replies "+fmtNum(answers)+" times but only asks "+fmtNum(asks)+" questions: mostly listening and answering others"};
+  return {label:"Easy to talk to", why:"Asks ("+fmtNum(asks)+") and replies ("+fmtNum(answers)+") about the same: joins in both ways"};
+}
+/* ============ Person Psychology Insights (rule based) ============ */
+/* Everything here is computed from counts, timing and the same rule based
+   word lists used for sentiment/emotion: thresholds only, no message text
+   is read for display, and none of it is a clinical assessment. */
+function fmtHour(h){ return (h%12||12)+" "+(h<12?"AM":"PM"); }
+function psychProfile(name, st){
+  var u=st.users[name]; if (!u || !u.msgs) return null;
+  var share=st.total? u.msgs/st.total*100 : 0;
+  var avgW=u.words/u.msgs;
+  var qRate=u.questions/u.msgs*100;
+  var emoPerMsg=u.emojis/u.msgs;
+  var mediaShare=u.media/u.msgs*100;
+  var linkShare=u.links/u.msgs*100;
+  var shortPct=u.lenBuckets[0]/u.msgs*100;
+  var longPct=(u.lenBuckets[2]+u.lenBuckets[3])/u.msgs*100;
+  var su=st.sentUser[name]||{positive:0,neutral:0,negative:0};
+  var sentTot=(su.positive+su.neutral+su.negative)||1;
+  var posShare=su.positive/sentTot*100, neuShare=su.neutral/sentTot*100, negShare=su.negative/sentTot*100;
+  var posRatio=(su.positive+su.negative)>0? Math.round(su.positive/(su.positive+su.negative)*100) : null;
+  /* Mood stability: how much the monthly positive share moves around,
+     over the months where this member sent at least 3 messages. */
+  var ums=st.userMonthSent[name]||{};
+  var mShares=Object.keys(ums).map(function(k){ var mm=ums[k]; return {tot:mm.positive+mm.neutral+mm.negative, pos:mm.positive}; }).filter(function(x){ return x.tot>=3; }).map(function(x){ return x.pos/x.tot; });
+  var stability="No data", stabilityWhy="Needs messages in 2+ different months to judge";
+  var moodSd=null;
+  if (mShares.length>=2){
+    var mean=mShares.reduce(function(a,b){return a+b;},0)/mShares.length;
+    var sd=Math.sqrt(mShares.reduce(function(a,b){return a+(b-mean)*(b-mean);},0)/mShares.length);
+    moodSd=sd;
+    stability = sd<=0.12? "Steady" : (sd<=0.28? "Fairly steady" : "Variable");
+    stabilityWhy="Positive share across "+mShares.length+" active months ("+Math.round(sd*100)+"% typical swing)";
+  }
+  /* Mood trend (monthly positivity), consistency and emoji personality : 
+     all derived from counts and timing only. */
+  var monthlyPos=Object.keys(ums).sort().map(function(k){ var mm=ums[k]; var tt=mm.positive+mm.neutral+mm.negative; return {k:k, pct:tt? Math.round(mm.positive/tt*100):0, tot:tt}; }).filter(function(x){ return x.tot>0; });
+  var stabilityScore=moodSd===null? null : Math.max(0, Math.min(100, Math.round(100-moodSd*220)));
+  var actDays=Object.keys(u.days||{}).length;
+  var totalDaysAll=Object.keys(st.daily||{}).length||1;
+  var activeRatioAll=actDays/totalDaysAll*100;
+  var hourSorted=u.hours.slice().sort(function(a,b){ return b-a; });
+  var top4Share=(hourSorted[0]+hourSorted[1]+hourSorted[2]+hourSorted[3])/u.msgs*100;
+  var consistencyScore=Math.round(0.6*activeRatioAll+0.4*top4Share);
+  var topEmojis=(st.userEmojis&&st.userEmojis[name])? sortedItems(st.userEmojis[name],3):[];
+  var expressScore=Math.round(60*Math.min(emoPerMsg/1.5,1)+40*Math.min(mediaShare/25,1));
+  /* Reply behaviour */
+  var reps=(st.reply[name]||[]).slice().sort(function(a,b){return a-b;});
+  var repAvg=reps.length? reps.reduce(function(a,b){return a+b;},0)/reps.length : null;
+  var repMed=reps.length? reps[Math.floor(reps.length/2)] : null;
+  var starters=st.starters[name]||0;
+  var startersTot=Object.keys(st.starters).reduce(function(a,k){return a+st.starters[k];},0)||1;
+  var starterShare=starters/startersTot*100;
+  /* Active-hours pattern: four windows over the member's own hour counts */
+  var wins=[{k:"night",label:"Night Person",range:"21:00 to 04:00",hours:[21,22,23,0,1,2,3]},
+            {k:"early",label:"Early Riser",range:"05:00 to 09:00",hours:[5,6,7,8]},
+            {k:"day",label:"Mostly daytime",range:"09:00 to 17:00",hours:[9,10,11,12,13,14,15,16]},
+            {k:"eve",label:"Mostly evening",range:"17:00 to 21:00",hours:[17,18,19,20]}];
+  wins.forEach(function(w){ w.n=w.hours.reduce(function(a,h){return a+u.hours[h];},0); w.share=w.n/u.msgs*100; });
+  var peakWin=wins.slice().sort(function(a,b){return b.n-a.n;})[0];
+  var pattern = peakWin.share>=28? peakWin.label : "Spread through the day";
+  var peakHour=0; u.hours.forEach(function(v,i){ if (v>u.hours[peakHour]) peakHour=i; });
+  var busyDay=0; u.weekdays.forEach(function(v,i){ if (v>u.weekdays[busyDay]) busyDay=i; });
+  var dayNames=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+  /* Conversation role + response pattern, from starter share, reply
+     behaviour and message-length shape. */
+  var fastPct=reps.length? Math.round(reps.filter(function(v){ return v<5; }).length/reps.length*100) : null;
+  var slowPct=reps.length? Math.round(reps.filter(function(v){ return v>60; }).length/reps.length*100) : null;
+  var role="Easy going", roleWhy="A bit of everything: no one habit stands out";
+  if (starters>=3 && starterShare>=25){ role="Conversation Starter"; roleWhy="Usually the one who starts the chat: started "+Math.round(starterShare)+"% of conversations ("+fmtNum(starters)+" starts), everyone else joins in"; }
+  else if (shortPct>=55 && reps.length>=5){ role="Quick with short replies"; roleWhy=Math.round(shortPct)+"% of their messages are short (5 words or fewer): quick reactions more than long posts"; }
+  else if (reps.length>=8){ role="Good Listener"; roleWhy="Doesn't start much, but always replies: "+fmtNum(reps.length)+" replies to other people"; }
+  /* Trait badges: each carries a one-line, data-backed explanation.
+     Priority decides which trait is the member's "top trait". */
+  var traits=[];
+  function add(prio,title,why){ traits.push({prio:prio,title:title,why:why}); }
+  if (peakWin.k==="night" && peakWin.share>=28) add(95,"Night Person","most active late at night: "+Math.round(peakWin.share)+"% of their messages are between "+peakWin.range);
+  if (peakWin.k==="early" && peakWin.share>=28) add(90,"Early Riser","sends most messages early in the morning: "+Math.round(peakWin.share)+"% of their messages are between "+peakWin.range);
+  if (activeRatioAll>=60) add(88,"Reliable Person","shows up almost every day: active on "+Math.round(activeRatioAll)+"% of chat days");
+  if (share>=25) add(86,"Social Person","talks with many people in the group: "+share.toFixed(1)+"% of all messages in this chat are theirs");
+  if (repMed!==null && reps.length>=5 && repMed<=5) add(85,"Fast Replier","replies very fast: usually within "+fmtDur(repMed));
+  if (top4Share>=55) add(84,"Energetic Person","sends many messages in a short time: "+Math.round(top4Share)+"% of their messages land in just their top 4 hours");
+  if (starters>=3 && starterShare>=20) add(82,"Conversation Starter","usually the one who starts the chat: started "+fmtNum(starters)+" conversations");
+  if (posRatio!==null && posRatio>=70 && su.positive>=8) add(80,"Motivator","sends positive messages to others: "+posRatio+"% of their up or down messages are positive");
+  if (emoPerMsg>=0.6) add(78,"Funny Person","keeps the chat in a good mood: averages "+emoPerMsg.toFixed(1)+" emojis in every message");
+  if (reps.length>=10 && starterShare<25) add(76,"Helpful Person","replies to others when they ask for help: "+fmtNum(reps.length)+" replies to other people");
+  if (mediaShare>=15 && u.media>=5) add(74,"Entertainer","shares media with the group: "+Math.round(mediaShare)+"% of their messages are photos, videos or stickers");
+  if (reps.length>=8 && share<20) add(72,"Good Listener","listens more than they talk: "+fmtNum(reps.length)+" replies, but only "+share.toFixed(1)+"% of all messages");
+  if (qRate>=20 && u.msgs>=10) add(70,"Curious Person","asks many questions: a question in "+Math.round(qRate)+"% of their messages");
+  if (u.links>=8 && reps.length>=8) add(68,"Problem Solver","shares useful answers and links: "+fmtNum(u.links)+" links shared");
+  if (consistencyScore>=65) add(66,"Planner","organized and regular: shows up in a steady routine, active on "+Math.round(activeRatioAll)+"% of days");
+  if (avgW<=5.5 && shortPct>=45 && u.msgs>=10) add(64,"Practical Person","short, useful, to the point: averages just "+avgW.toFixed(1)+" words per message");
+  if (consistencyScore>=55 && consistencyScore<65) add(62,"Organized","keeps a steady routine: mostly active at the same times of day");
+  if (share>=30 && starterShare>=20) add(92,"Group's Main Person","sends the most messages in this chat: "+share.toFixed(1)+"% of all messages and "+Math.round(starterShare)+"% of conversation starts");
+  if (longPct>=30 && avgW>=10) add(81,"Storyteller","writes in full detail: "+Math.round(longPct)+"% of messages are long ones, averaging "+avgW.toFixed(1)+" words each");
+  if (qRate>=15 && avgW>=8 && reps.length>=8) add(79,"Debater","asks and answers in full: a question in "+Math.round(qRate)+"% of messages and "+fmtNum(reps.length)+" replies");
+  if (emoPerMsg>=1.2) add(77,"Emoji Person","uses many emojis: averages "+emoPerMsg.toFixed(1)+" emojis in every message");
+  if (mediaShare>=18 && u.links>=4) add(75,"Sharer","shares media and links with the group: "+Math.round(mediaShare)+"% of messages are media and "+fmtNum(u.links)+" links shared");
+  if (posRatio!==null && posRatio>=65 && reps.length>=8) add(73,"Peacemaker","keeps the tone kind: "+posRatio+"% of up or down messages are positive, with "+fmtNum(reps.length)+" replies across the group");
+  if (qRate>=30 && u.msgs>=10) add(71,"Question Asker","asks many questions: a question in "+Math.round(qRate)+"% of messages");
+  if (avgW>=16) add(67,"Long Writer","writes proper long messages: averages "+avgW.toFixed(1)+" words each");
+  if (share<=8 && activeRatioAll>=50 && u.msgs>=10) add(58,"Observer","here most days but talks little: active on "+Math.round(activeRatioAll)+"% of days with only "+share.toFixed(1)+"% of messages");
+  if (avgW<=4.5 && shortPct>=60 && u.msgs>=10) add(56,"Short Texter","fast and brief: averages just "+avgW.toFixed(1)+" words per message");
+  if (avgW>=12) add(60,"Deep Thinker","writes proper, thought out messages: averages "+avgW.toFixed(1)+" words each");
+  if (peakWin.k==="eve" && peakWin.share>=28) add(45,"Social","most social in the evening: "+Math.round(peakWin.share)+"% of messages between "+peakWin.range);
+  if (peakWin.k==="day" && peakWin.share>=28) add(42,"Regular","a daytime regular: "+Math.round(peakWin.share)+"% of messages between "+peakWin.range);
+  if (share<=6 && u.msgs>=10) add(38,"Quiet Person","sends few messages: only "+share.toFixed(1)+"% of messages in this chat");
+  traits.sort(function(a,b){return b.prio-a.prio;});
+  var topTrait=traits.length? traits[0] : {title:"Easy going", why:"shows up and joins in: "+share.toFixed(1)+"% of all messages"};
+  /* Deep-but-simple extras: engagement, catalyst effect, who they talk
+     with most, decision style, and a one-line plain-language summary. */
+  var catRaw=(st.catalyst&&st.catalyst[name]&&st.catalyst[name].tot)? st.catalyst[name] : null;
+  var catalyst=catRaw? {pct:Math.round(catRaw.got/catRaw.tot*100), got:catRaw.got, tot:catRaw.tot} : null;
+  var partners=(st.interact&&st.interact[name])? sortedItems(st.interact[name],3) : [];
+  var decision=decisionStyle(u.questions, reps.length);
+  var speedW=repMed===null? "" : (repMed<=5? "fast replying" : (repMed<=30? "quick to reply" : (repMed>=120? "slow and thoughtful" : "steady")));
+  var toneW=posRatio!==null? (posRatio>=60? "positive and cheerful" : (posRatio<=35? "serious and practical" : "calm and easy going")) : (posShare>=20? "positive and cheerful" : "calm and easy going");
+  var timeW=pattern==="Spread through the day"? "all day" : (peakWin.k==="night"? "late night" : (peakWin.k==="early"? "early morning" : (peakWin.k==="day"? "daytime" : "evening")));
+  var kindW=avgW>=11? "deep thinker" : "person";
+  var roleClause=(starters>=3 && starterShare>=25)? "who usually starts the conversation" : (role==="Good Listener"? "who listens a lot and replies thoughtfully" : (role==="Quick with short replies"? "who mostly jumps in with quick, short replies" : "who joins in whenever they can"));
+  var summary="a "+(speedW? speedW+", " : "")+toneW+" "+timeW+" "+kindW+" "+roleClause;
+  return {name:name,u:u,share:share,avgW:avgW,qRate:qRate,emoPerMsg:emoPerMsg,mediaShare:mediaShare,linkShare:linkShare,
+    shortPct:shortPct,longPct:longPct,posShare:posShare,neuShare:neuShare,negShare:negShare,posRatio:posRatio,
+    stability:stability,stabilityWhy:stabilityWhy,
+    repAvg:repAvg,repMed:repMed,reps:reps.length,starters:starters,starterShare:starterShare,
+    pattern:pattern,peakWin:peakWin,peakHour:peakHour,busyDay:dayNames[busyDay],traits:traits,topTrait:topTrait,
+    activeDays:actDays, monthlyPos:monthlyPos, stabilityScore:stabilityScore, consistencyScore:consistencyScore,
+    hourConc:top4Share, activeRatio:activeRatioAll, role:role, roleWhy:roleWhy, fastPct:fastPct, slowPct:slowPct,
+    topEmojis:topEmojis, expressScore:expressScore,
+    engage:engagementOf(name, st), catalyst:catalyst, partners:partners, decision:decision, summary:summary};
+}
+/* ============ Predicted Person Type (rule based heuristic) ============ */
+/* Twenty six archetypes scored against THIS group, not fixed cut offs: every
+   core signal is judged by where the member ranks among all members
+   (percentile vs the group median and the group best), so the same
+   behaviour reads differently in a quiet chat and a loud one. Each
+   archetype carries 8 signals: unique ones (weight 3), strong ones
+   (weight 2) and generic ones (weight 1). A type whose matched signals
+   are all generic is penalised, so everyday behaviour alone cannot win
+   a distinctive label. Guardrails then keep the winner honest: the top
+   sender who also starts the most chats cannot land on a low social
+   type, the fastest replier with short messages cannot be a Deep
+   Thinker, and the most night active member ranks Night Person first.
+   The top 3 are returned with matched counts, and every why line
+   carries its real number. Behaviour only: not a personality test. */
+function predictType(p, st){
+  var u=p.u, msgs=u.msgs||1;
+  var totalDays=Object.keys(st.daily).length||1;
+  var memberNames=Object.keys(st.users);
+  var memberCount=memberNames.length||1;
+  function clamp(v){ if (typeof v!=="number" || !isFinite(v)) return 0; return Math.max(0, Math.min(100, Math.round(v))); }
+  function winShare(uu, hours){ var n=0; hours.forEach(function(h){ n+=uu.hours[h]; }); return n/(uu.msgs||1)*100; }
+  var startersTot=0; memberNames.forEach(function(k){ startersTot+=st.starters[k]||0; }); if (!startersTot) startersTot=1;
+  /* Light per member features straight from the aggregate tables, so
+     every member can be ranked against every other member. */
+  function featOf(name){
+    var uu=st.users[name]; if (!uu || !uu.msgs) return null;
+    var m=uu.msgs;
+    var su=st.sentUser[name]||{positive:0,neutral:0,negative:0};
+    var sTot=(su.positive+su.neutral+su.negative)||1;
+    var reps=(st.reply&&st.reply[name])||[];
+    var sortedH=uu.hours.slice().sort(function(a,b){ return b-a; });
+    var hourConc=(sortedH[0]+sortedH[1]+sortedH[2]+sortedH[3])/m*100;
+    var actR=Object.keys(uu.days||{}).length/totalDays*100;
+    var cat=(st.catalyst&&st.catalyst[name]&&st.catalyst[name].tot)? st.catalyst[name] : null;
+    return {
+      share: st.total? m/st.total*100 : 0,
+      starterShare:(st.starters[name]||0)/startersTot*100,
+      starters: st.starters[name]||0,
+      qRate: uu.questions/m*100, questions: uu.questions,
+      links: uu.links, linkShare: uu.links/m*100,
+      emoPerMsg: uu.emojis/m, mediaShare: uu.media/m*100,
+      avgW: uu.words/m, shortPct: uu.lenBuckets[0]/m*100,
+      longPct:(uu.lenBuckets[2]+uu.lenBuckets[3])/m*100,
+      posShare: su.positive/sTot*100, neuShare: su.neutral/sTot*100, negShare: su.negative/sTot*100,
+      posRatio:(su.positive+su.negative)>0? Math.round(su.positive/(su.positive+su.negative)*100) : null,
+      nightShare: winShare(uu,[21,22,23,0,1,2,3]), earlyShare: winShare(uu,[5,6,7,8]),
+      dayShare: winShare(uu,[9,10,11,12,13,14,15,16]), afterMidShare: winShare(uu,[0,1,2,3]),
+      activeRatio: actR, hourConc: hourConc,
+      consistency: Math.round(0.6*actR+0.4*hourConc),
+      express: Math.round(60*Math.min(uu.emojis/m/1.5,1)+40*Math.min((uu.media/m*100)/25,1)),
+      reps: reps.length, repMed: medianOf(reps),
+      fastPct: reps.length? Math.round(reps.filter(function(v){ return v<5; }).length/reps.length*100) : null,
+      slowPct: reps.length? Math.round(reps.filter(function(v){ return v>60; }).length/reps.length*100) : null,
+      catalystPct: cat? Math.round(cat.got/cat.tot*100) : null,
+      partners:(st.interact&&st.interact[name])? Object.keys(st.interact[name]).length : 0
+    };
+  }
+  /* Features are computed once per chat state and cached on it, so a
+     150 member glance or PDF sweep stays fast instead of rebuilding
+     every member's features for every prediction. */
+  var feats=(st._pfc && st._pfc.feats) || null;
+  if (!feats){ feats={}; memberNames.forEach(function(k){ var f=featOf(k); if (f) feats[k]=f; }); try{ st._pfc={feats:feats}; }catch(e){} }
+  var F=feats[p.name]||featOf(p.name);
+  if (!F) F={share:0, starterShare:0, starters:0, qRate:0, questions:0, links:0, linkShare:0, emoPerMsg:0, mediaShare:0, avgW:0, shortPct:0, longPct:0, posShare:0, neuShare:0, negShare:0, posRatio:null, nightShare:0, earlyShare:0, dayShare:0, afterMidShare:0, activeRatio:0, hourConc:0, consistency:0, express:0, reps:0, repMed:null, fastPct:null, slowPct:null, catalystPct:null, partners:0};
+  function arr(key){ return memberNames.map(function(k){ return feats[k]? feats[k][key] : null; }).filter(function(v){ return v!==null && v!==undefined; }); }
+  function med(key){ var a=arr(key).slice().sort(function(x,y){ return x-y; }); return a.length? a[Math.floor(a.length/2)] : 0; }
+  function mx(key){ var a=arr(key); return a.length? Math.max.apply(null,a) : 0; }
+  /* Percentile at ANY group size: the member is ranked against the
+     OTHER members (midrank for ties), so the strongest member of a
+     2 person chat can still reach 100 and the weakest 0, a member of a
+     150 person chat is placed just as precisely, and when everyone is
+     equal everyone sits at 50. Never divides by zero: groups of one
+     and missing values return the neutral 50. */
+  function pct(key, v){ var a=arr(key); if (a.length<=1 || v===null || v===undefined) return 50; var below=0, eq=0; a.forEach(function(x){ if (x<v) below++; else if (x===v) eq++; }); var r=(below+0.5*Math.max(eq-1,0))/(a.length-1)*100; return Math.max(0, Math.min(100, Math.round(r))); }
+  var P={
+    share:pct("share",F.share), starter:pct("starterShare",F.starterShare),
+    q:pct("qRate",F.qRate), questions:pct("questions",F.questions),
+    links:pct("links",F.links), linkShare:pct("linkShare",F.linkShare),
+    emo:pct("emoPerMsg",F.emoPerMsg), media:pct("mediaShare",F.mediaShare),
+    avgW:pct("avgW",F.avgW), short:pct("shortPct",F.shortPct), long:pct("longPct",F.longPct),
+    pos:pct("posShare",F.posShare), neg:pct("negShare",F.negShare), neu:pct("neuShare",F.neuShare),
+    night:pct("nightShare",F.nightShare), early:pct("earlyShare",F.earlyShare),
+    day:pct("dayShare",F.dayShare), afterMid:pct("afterMidShare",F.afterMidShare),
+    active:pct("activeRatio",F.activeRatio), hourConc:pct("hourConc",F.hourConc),
+    consistency:pct("consistency",F.consistency), express:pct("express",F.express),
+    reps:pct("reps",F.reps), catalyst:pct("catalystPct",F.catalystPct),
+    partners:pct("partners",F.partners), fast:pct("fastPct",F.fastPct), slow:pct("slowPct",F.slowPct),
+    speed:50
+  };
+  /* Reply speed percentile: a lower median gap means a faster replier. */
+  var speedVals=memberNames.map(function(k){ var f=feats[k]; return (f && f.reps>=3 && f.repMed!==null)? f.repMed : null; }).filter(function(v){ return v!==null; });
+  if (F.repMed!==null && F.reps>=3 && speedVals.length>1){
+    var slower=0, eq2=0;
+    speedVals.forEach(function(x){ if (x>F.repMed) slower++; else if (x===F.repMed) eq2++; });
+    var sr=(slower+0.5*Math.max(eq2-1,0))/(speedVals.length-1)*100;
+    P.speed=Math.max(0, Math.min(100, Math.round(sr)));
+  }
+  var M={ share:med("share"), q:med("qRate"), avgW:med("avgW"), night:med("nightShare"), short:med("shortPct"), emo:med("emoPerMsg") };
+  var isTopSender=F.share>0 && F.share>=mx("share");
+  var isTopStarter=F.starters>=2 && F.starterShare>=mx("starterShare");
+  var isMostNight=F.nightShare>=25 && F.nightShare>=mx("nightShare");
+  var isMostEarly=F.earlyShare>=15 && F.earlyShare>=mx("earlyShare");
+  var isFastest=F.repMed!==null && F.reps>=5 && P.speed>=90;
+  var stabScore=(p.stabilityScore===null || p.stabilityScore===undefined)? 50 : p.stabilityScore;
+  var dims=[
+    {label:"Social", v:clamp(0.5*P.share+0.3*P.starter+0.2*P.speed), src:"How much they talk and start, vs the group"},
+    {label:"Expressive", v:clamp(0.6*P.emo+0.4*P.media), src:"Emojis and media, vs the group"},
+    {label:"Positive", v:(p.posRatio!==null? p.posRatio : clamp(p.posShare*2)), src:"Positive vs negative tone in their messages"},
+    {label:"Curious", v:clamp(0.6*P.q+0.4*P.linkShare), src:"Questions and links, vs the group"},
+    {label:"Detailed", v:clamp(0.6*P.avgW+0.4*P.long), src:"Message length, vs the group"},
+    {label:"Regular", v:clamp(0.7*P.active+0.3*stabScore), src:"Active days and steady mood"}
+  ];
+  /* Too little behaviour to judge: never dress a guess up as a type. */
+  if ((u.msgs||0)<10){
+    return {insufficient:true, title:"Not enough data yet",
+      desc:"Only "+fmtNum(u.msgs||0)+" messages from this person in this chat. A person type needs at least 10 messages to read reply speed, timing and tone fairly, so this stays as not enough data until they talk more.",
+      matched:0, total:0, dims:dims, top3:[],
+      why:["Only "+fmtNum(u.msgs||0)+" messages in this chat: too few to tell how fast they reply, when they're active, or what mood they're usually in.",
+           "Predictions are read from the full chat, so filters and dates cannot change this: their type will appear once they have 10 or more messages in the chat."]};
+  }
+  function sg(w, ok, text){ return {w:w, ok:!!ok, text:text}; }
+  var laughTop=p.topEmojis && p.topEmojis.length && /😂|🤣/.test(p.topEmojis[0].label);
+  var types=[
+    {title:"The Social Person", desc:"Talks with many people in the group and takes part in most chats.",
+     aff:function(){ return Math.round(0.45*P.share+0.3*P.starter+0.25*P.speed); },
+     signals:[
+       sg(3, P.share>=80, "One of the most talkative people here: "+p.share.toFixed(1)+"% of all messages, more than "+P.share+"% of members (group median "+M.share.toFixed(1)+"%)"),
+       sg(3, P.starter>=75 && p.starters>=2, "Starts chats more than "+P.starter+"% of members: "+fmtNum(p.starters)+" starts, "+Math.round(p.starterShare)+"% of all starts"),
+       sg(3, P.partners>=75 && F.partners>=3, "Talks with almost everyone: chats alongside "+fmtNum(F.partners)+" different members, more than "+P.partners+"% of members"),
+       sg(2, P.reps>=60, "Replies more than "+P.reps+"% of members: "+fmtNum(p.reps)+" replies"),
+       sg(2, P.speed>=60 && p.repMed!==null, "Replies fast: usually within "+(p.repMed===null?"No data":fmtDur(p.repMed))+", faster than "+P.speed+"% of members"),
+       sg(2, P.active>=60, "Shows up more than "+P.active+"% of members: active on "+fmtNum(p.activeDays)+" of "+fmtNum(totalDays)+" days"),
+       sg(1, P.emo>=50, "Friendly tone: "+p.emoPerMsg.toFixed(2)+" emojis per message (group median "+M.emo.toFixed(2)+")"),
+       sg(1, P.pos>=40, "Sounds positive: "+Math.round(p.posShare)+"% of messages read as positive")
+     ]},
+    {title:"The Funny Person", desc:"Keeps the chat in a good mood with light and positive messages.",
+     aff:function(){ return Math.round(0.4*(p.posRatio!==null? p.posRatio : 50)+0.3*P.emo+0.3*P.express); },
+     signals:[
+       sg(3, laughTop, "Their favourite emoji is the laughing face: used "+(p.topEmojis&&p.topEmojis.length? fmtNum(p.topEmojis[0].v) : "0")+" times"),
+       sg(3, p.posRatio!==null && p.posRatio>=65 && P.pos>=70, "Far more positive than most: "+(p.posRatio===null?"No data":p.posRatio+"%")+" of their up or down messages are positive, a higher share than "+P.pos+"% of members"),
+       sg(3, P.express>=75, "More expressive than "+P.express+"% of members: expressiveness "+p.expressScore+" of 100"),
+       sg(2, P.emo>=75, "Loves emojis: "+p.emoPerMsg.toFixed(2)+" per message, more than "+P.emo+"% of members"),
+       sg(2, P.neg<=25, "Hardly ever negative: only "+Math.round(p.negShare)+"% of messages read as negative"),
+       sg(2, p.catalyst && P.catalyst>=55, "People reply after their messages: "+(p.catalyst? p.catalyst.pct : 0)+"% get a reply within 10 minutes"),
+       sg(1, p.starters>=2, "Starts chats in a good mood too: started "+fmtNum(p.starters)+" conversations"),
+       sg(1, p.stabilityScore!==null && p.stabilityScore!==undefined && p.stabilityScore>=55, "Good mood is steady: stability score "+(p.stabilityScore===null?"No data":p.stabilityScore)+" of 100")
+     ]},
+    {title:"The Curious Person", desc:"Asks a lot of questions and wants to know more about things.",
+     aff:function(){ return Math.round(0.55*P.q+0.45*P.linkShare); },
+     signals:[
+       sg(3, P.q>=80, "Asks more than "+P.q+"% of members: a question in "+Math.round(p.qRate)+"% of messages (group median "+Math.round(M.q)+"%)"),
+       sg(3, u.questions>=5 && u.questions>=p.reps*1.5, "Asks far more than they answer: "+fmtNum(u.questions)+" questions vs "+fmtNum(p.reps)+" replies"),
+       sg(3, P.linkShare>=75 && u.links>=3, "Shares finds more than "+P.linkShare+"% of members: "+fmtNum(u.links)+" links, "+p.linkShare.toFixed(1)+"% of their messages"),
+       sg(2, P.questions>=75, "Has asked "+fmtNum(u.questions)+" questions in total, more than "+P.questions+"% of members"),
+       sg(2, P.links>=70 && u.links>=3, "Shares new things: "+fmtNum(u.links)+" links shared"),
+       sg(2, P.starter>=50 && p.starters>=2, "Starts chats by bringing something new: "+fmtNum(p.starters)+" starts"),
+       sg(1, P.avgW>=40, "Explains properly: averages "+p.avgW.toFixed(1)+" words per message"),
+       sg(1, P.active>=40, "Around enough to explore: active on "+Math.round(F.activeRatio)+"% of days")
+     ]},
+    {title:"The Night Person", desc:"Sends most messages late at night.",
+     aff:function(){ return Math.round(0.6*P.night+0.4*P.afterMid); },
+     signals:[
+       sg(3, isMostNight, "The most night active person in this chat: "+Math.round(F.nightShare)+"% of their messages land between 9 PM and 4 AM"),
+       sg(3, P.night>=80 && F.nightShare>=Math.max(20, M.night*1.6), "Sends far more messages at night than the group: "+Math.round(F.nightShare)+"% of messages at night vs a group median of "+Math.round(M.night)+"%"),
+       sg(3, P.afterMid>=75 && F.afterMidShare>=5, "Often up past midnight: "+Math.round(F.afterMidShare)+"% of messages after midnight, more than "+P.afterMid+"% of members"),
+       sg(2, p.peakHour>=21 || p.peakHour<=3, "Their busiest hour is "+fmtHour(p.peakHour)),
+       sg(2, P.day<=40, "Quiet in the daytime instead: only "+Math.round(F.dayShare)+"% of messages between 9 AM and 5 PM"),
+       sg(2, p.peakWin && p.peakWin.k==="night", "Their favourite window is the night: "+Math.round(p.peakWin? p.peakWin.share : 0)+"% of messages between "+(p.peakWin? p.peakWin.range : "")),
+       sg(1, P.q>=50, "Asks plenty: a question in "+Math.round(p.qRate)+"% of messages"),
+       sg(1, u.links>=3, "Shares links worth reading: "+fmtNum(u.links)+" links")
+     ]},
+    {title:"The Deep Thinker", desc:"Sends fewer messages but writes them in full detail.",
+     aff:function(){ return Math.round(0.5*P.avgW+0.3*P.long+0.2*(100-P.short)); },
+     signals:[
+       sg(3, P.avgW>=80, "Writes longer messages than "+P.avgW+"% of members: "+p.avgW.toFixed(1)+" words on average (group median "+M.avgW.toFixed(1)+")"),
+       sg(3, P.long>=75, "Long messages are their style: "+Math.round(p.longPct)+"% are 16 or more words, more than "+P.long+"% of members"),
+       sg(3, P.short<=25 || (p.shortPct<=10 && P.short<=50), "Rarely fires off short replies: only "+Math.round(p.shortPct)+"% of messages are 5 words or fewer"),
+       sg(2, P.speed<=40 && p.repMed!==null, "Takes time before replying: usually "+(p.repMed===null?"No data":fmtDur(p.repMed))+", slower than "+(100-P.speed)+"% of members"),
+       sg(2, P.share<=45, "Talks less than most: only "+p.share.toFixed(1)+"% of all messages"),
+       sg(2, P.emo<=40, "Restrained style: "+p.emoPerMsg.toFixed(2)+" emojis per message (group median "+M.emo.toFixed(2)+")"),
+       sg(1, u.links>=3 || P.q>=55, u.links>=3? "Shares useful things: "+fmtNum(u.links)+" links shared" : "Asks thoughtful questions: a question in "+Math.round(p.qRate)+"% of messages"),
+       sg(1, P.neu>=50, "Mostly measured tone: "+Math.round(p.neuShare)+"% of messages read as neutral")
+     ]},
+    {title:"The Practical Person", desc:"Sends short and useful messages that get to the point.",
+     aff:function(){ return Math.round(0.45*P.short+0.3*(100-P.avgW)+0.25*P.day); },
+     signals:[
+       sg(3, P.short>=80, "Shorter messages than "+P.short+"% of members: "+Math.round(p.shortPct)+"% are 5 words or fewer (group median "+Math.round(M.short)+"%)"),
+       sg(3, P.avgW<=20, "Among the briefest writers here: just "+p.avgW.toFixed(1)+" words per message (group median "+M.avgW.toFixed(1)+")"),
+       sg(3, P.emo<=30, "Plain style: hardly uses emojis ("+p.emoPerMsg.toFixed(2)+" per message)"),
+       sg(2, P.day>=60, "Mostly daytime: "+Math.round(F.dayShare)+"% of messages between 9 AM and 5 PM, more than "+P.day+"% of members"),
+       sg(2, P.speed>=60 && p.repMed!==null, "Replies quickly and gets to the point: usually within "+(p.repMed===null?"No data":fmtDur(p.repMed))),
+       sg(2, P.q<=45, "Asks little: a question in only "+Math.round(p.qRate)+"% of messages"),
+       sg(1, P.active>=45, "A regular here: active on "+Math.round(F.activeRatio)+"% of chat days"),
+       sg(1, P.linkShare<=50, "Rarely shares links: "+p.linkShare.toFixed(1)+"% of messages")
+     ]},
+    {title:"The Helpful Person", desc:"Replies to others and helps when someone asks a question.",
+     aff:function(){ return Math.round(0.35*P.reps+0.25*P.linkShare+0.2*P.partners+0.2*P.speed); },
+     signals:[
+       sg(3, p.reps>=10 && u.questions*3<=p.reps, "Answers far more than they ask: "+fmtNum(p.reps)+" replies vs "+fmtNum(u.questions)+" questions"),
+       sg(3, P.reps>=85 && p.reps>=10, "Replies more than "+P.reps+"% of members: "+fmtNum(p.reps)+" replies"),
+       sg(3, u.links>=5 && P.linkShare>=65, "Shares useful links and resources: "+fmtNum(u.links)+" links, a higher link share than "+P.linkShare+"% of members"),
+       sg(2, P.partners>=70 && F.partners>=3, "Helps lots of different people: chats alongside "+fmtNum(F.partners)+" members"),
+       sg(2, p.catalyst && P.catalyst>=60, "People respond to their help: "+(p.catalyst? p.catalyst.pct : 0)+"% of their messages get a reply within 10 minutes"),
+       sg(2, P.speed>=65 && p.repMed!==null, "Quick to answer when someone needs them: usually within "+(p.repMed===null?"No data":fmtDur(p.repMed))),
+       sg(1, P.active>=55, "Around most days, ready to help: active on "+Math.round(F.activeRatio)+"% of chat days"),
+       sg(1, P.starter<=60, "Helps inside conversations rather than starting them: started "+Math.round(p.starterShare)+"% of chats")
+     ]},
+    {title:"The Motivator", desc:"Sends positive messages and encourages other people.",
+     aff:function(){ return Math.round(0.5*(p.posRatio!==null? p.posRatio : 50)+0.3*P.pos+0.2*P.catalyst); },
+     signals:[
+       sg(3, p.posRatio!==null && p.posRatio>=75, "Strongly positive: "+(p.posRatio===null?"No data":p.posRatio+"%")+" of their up or down messages are positive"),
+       sg(3, P.pos>=85, "More positive than "+P.pos+"% of members: "+Math.round(p.posShare)+"% of messages read as positive"),
+       sg(3, P.neg<=15, "Almost never brings the mood down: only "+Math.round(p.negShare)+"% of messages read as negative"),
+       sg(2, P.starter>=60 && p.starters>=2, "Starts chats in a positive way: "+fmtNum(p.starters)+" starts, more than "+P.starter+"% of members"),
+       sg(2, P.emo>=60, "Expressive tone: averages "+p.emoPerMsg.toFixed(2)+" emojis per message"),
+       sg(2, p.catalyst && P.catalyst>=55, "People reply to their messages: "+(p.catalyst? p.catalyst.pct : 0)+"% of their messages get a reply within 10 minutes"),
+       sg(1, p.stabilityScore!==null && p.stabilityScore!==undefined && p.stabilityScore>=55, "Consistently positive: stability score "+(p.stabilityScore===null?"No data":p.stabilityScore)+" of 100"),
+       sg(1, P.consistency>=50, "Shows up regularly with good energy: consistency score "+p.consistencyScore+" of 100")
+     ]},
+    {title:"The Planner", desc:"Organized, regular, daytime.",
+     aff:function(){ return Math.round(0.45*P.consistency+0.3*P.day+0.25*P.active); },
+     signals:[
+       sg(3, P.consistency>=85, "More regular than "+P.consistency+"% of members: consistency score "+p.consistencyScore+" of 100"),
+       sg(3, P.hourConc>=70, "Talks at predictable times: "+Math.round(p.hourConc)+"% of messages land in just their top 4 hours"),
+       sg(3, P.day>=65, "Daytime routine: "+Math.round(F.dayShare)+"% of messages between 9 AM and 5 PM"),
+       sg(2, P.active>=70, "Here most days: active on "+Math.round(F.activeRatio)+"% of chat days"),
+       sg(2, p.stabilityScore!==null && p.stabilityScore!==undefined && p.stabilityScore>=60, "Steady month to month: stability score "+(p.stabilityScore===null?"No data":p.stabilityScore)+" of 100"),
+       sg(2, p.avgW>=4 && p.avgW<=10, "Balanced messages: "+p.avgW.toFixed(1)+" words on average, neither terse nor long"),
+       sg(1, P.speed>=40 && P.speed<=80 && p.repMed!==null, "Replies in good time: usually within "+(p.repMed===null?"No data":fmtDur(p.repMed))),
+       sg(1, P.short>=45, "Clear and to the point: "+Math.round(p.shortPct)+"% of messages are short")
+     ]},
+    {title:"The Good Listener", desc:"Reads a lot, replies thoughtfully.",
+     aff:function(){ return Math.round(0.4*P.reps+0.3*(100-P.share)+0.3*P.slow); },
+     signals:[
+       sg(3, P.reps>=70 && P.share<=50, "Replies a lot but talks less than most: "+fmtNum(p.reps)+" replies with only "+p.share.toFixed(1)+"% of all messages"),
+       sg(3, P.starter<=25, "Almost never starts chats: only "+Math.round(p.starterShare)+"% of conversation starts"),
+       sg(3, u.questions<p.reps && p.reps>=5 && P.questions<=50, "Answers more than they ask: "+fmtNum(p.reps)+" replies vs "+fmtNum(u.questions)+" questions"),
+       sg(2, P.slow>=55 && p.slowPct!==null, "Often replies after thinking: "+(p.slowPct===null?"No data":p.slowPct+"%")+" of replies come after an hour"),
+       sg(2, P.avgW>=40, "Replies are proper messages: averages "+p.avgW.toFixed(1)+" words, not one word reactions"),
+       sg(2, P.active>=40, "Around regularly: active on "+Math.round(F.activeRatio)+"% of chat days"),
+       sg(1, P.speed>=35 && p.repMed!==null, "Replies thoughtfully but not slowly: usually within "+(p.repMed===null?"No data":fmtDur(p.repMed))),
+       sg(1, P.emo<=55, "Calm presence: "+p.emoPerMsg.toFixed(2)+" emojis per message")
+     ]},
+    {title:"The Early Riser", desc:"Sends most messages early in the morning.",
+     aff:function(){ return Math.round(0.6*P.early+0.4*P.active); },
+     signals:[
+       sg(3, P.early>=85 && F.earlyShare>=15, "Earlier than "+P.early+"% of members: "+Math.round(F.earlyShare)+"% of messages between 5 AM and 9 AM"),
+       sg(3, isMostEarly, "The earliest riser in this chat: "+Math.round(F.earlyShare)+"% of messages land before 9 AM"),
+       sg(3, p.peakHour>=5 && p.peakHour<=8, "Their busiest hour is "+fmtHour(p.peakHour)+", before most people are up"),
+       sg(2, P.night<=30, "Not active late at night: only "+Math.round(F.nightShare)+"% of messages late at night"),
+       sg(2, P.day>=55, "Mostly a daytime talker: "+Math.round(F.dayShare)+"% of messages in daytime hours"),
+       sg(2, P.consistency>=55, "Has a regular morning routine: consistency score "+p.consistencyScore+" of 100"),
+       sg(1, p.starters>=2, "Often the first voice of the day: "+fmtNum(p.starters)+" conversation starts"),
+       sg(1, P.active>=45, "Starts most days in the chat: active on "+Math.round(F.activeRatio)+"% of days")
+     ]},
+    {title:"The Reliable Person", desc:"Active on most days and replies to others on a regular basis.",
+     aff:function(){ return Math.round(0.45*P.active+0.3*P.consistency+0.25*P.fast); },
+     signals:[
+       sg(3, P.active>=90, "Shows up more than "+P.active+"% of members: active on "+fmtNum(p.activeDays)+" of "+fmtNum(totalDays)+" days"),
+       sg(3, P.consistency>=80, "Super regular: consistency score "+p.consistencyScore+" of 100, higher than "+P.consistency+"% of members"),
+       sg(3, p.fastPct!==null && P.fast>=70, "Replies land fast: "+(p.fastPct===null?"No data":p.fastPct+"%")+" of replies within 5 minutes, more than "+P.fast+"% of members"),
+       sg(2, P.slow<=30 && p.slowPct!==null, "Rarely leaves people waiting: only "+(p.slowPct===null?"No data":p.slowPct+"%")+" of replies take over an hour"),
+       sg(2, P.reps>=60, "Replies every time: "+fmtNum(p.reps)+" replies, more than "+P.reps+"% of members"),
+       sg(2, p.stabilityScore!==null && p.stabilityScore!==undefined && p.stabilityScore>=60, "Steady mood, month to month: stability score "+(p.stabilityScore===null?"No data":p.stabilityScore)+" of 100"),
+       sg(1, P.share>=40, "A constant presence: "+p.share.toFixed(1)+"% of all messages"),
+       sg(1, p.starters>=2, "Can be counted on to restart the chat too: "+fmtNum(p.starters)+" starts")
+     ]},
+    {title:"The Entertainer", desc:"Shares media and keeps the chat in a good mood.",
+     aff:function(){ return Math.round(0.35*P.media+0.3*P.emo+0.35*P.express); },
+     signals:[
+       sg(3, P.media>=85, "Shares more media than "+P.media+"% of members: "+Math.round(p.mediaShare)+"% of messages are photos, videos or stickers"),
+       sg(3, P.emo>=85, "Emoji heavy: "+p.emoPerMsg.toFixed(2)+" per message, more than "+P.emo+"% of members"),
+       sg(3, P.express>=80, "Among the most expressive here: expressiveness "+p.expressScore+" of 100, higher than "+P.express+"% of members"),
+       sg(2, p.topEmojis && p.topEmojis.length>=2, "Has most used emojis: the top two are used "+(p.topEmojis&&p.topEmojis.length>=2? fmtNum(p.topEmojis[0].v)+" and "+fmtNum(p.topEmojis[1].v) : "0")+" times"),
+       sg(2, p.catalyst && P.catalyst>=55, "People join in when they post: "+(p.catalyst? p.catalyst.pct : 0)+"% of their messages get a reply within 10 minutes"),
+       sg(2, P.pos>=55, "Keeps it light: "+Math.round(p.posShare)+"% of messages read as positive"),
+       sg(1, p.starters>=2, "Starts chats: "+fmtNum(p.starters)+" conversation starts"),
+       sg(1, P.share>=50, "A big presence in the chat: "+p.share.toFixed(1)+"% of all messages")
+     ]},
+    {title:"The Problem Solver", desc:"Shares links and answers.",
+     aff:function(){ return Math.round(0.4*P.linkShare+0.3*P.reps+0.3*P.avgW); },
+     signals:[
+       sg(3, P.links>=85 && u.links>=5, "Shares more links than "+P.links+"% of members: "+fmtNum(u.links)+" links"),
+       sg(3, P.linkShare>=80, "Links are a real part of how they help: "+p.linkShare.toFixed(1)+"% of their messages carry one"),
+       sg(3, u.questions<p.reps && p.reps>=8 && P.reps>=65, "Answers far more than they ask: "+fmtNum(p.reps)+" replies vs "+fmtNum(u.questions)+" questions"),
+       sg(2, P.avgW>=60, "Explains properly: averages "+p.avgW.toFixed(1)+" words per message"),
+       sg(2, p.catalyst && P.catalyst>=50, "Their answers get responses: "+(p.catalyst? p.catalyst.pct : 0)+"% replied to within 10 minutes"),
+       sg(2, P.active>=50, "Around when needed: active on "+Math.round(F.activeRatio)+"% of chat days"),
+       sg(1, P.q<=40, "Does not ask much: questions in only "+Math.round(p.qRate)+"% of messages"),
+       sg(1, P.partners>=50, "Helps across the group: chats alongside "+fmtNum(F.partners)+" members")
+     ]},
+    {title:"The Quiet Person", desc:"Sends few messages compared to other people in the group.",
+     aff:function(){ return Math.round(0.5*(100-P.share)+0.3*(100-P.starter)+0.2*P.neu); },
+     signals:[
+       sg(3, P.share<=15, "Among the quietest here: only "+p.share.toFixed(1)+"% of all messages, less than "+(100-P.share)+"% of members send so little"),
+       sg(3, P.starter<=15, "Almost never starts a chat: "+fmtNum(p.starters)+" starts, "+Math.round(p.starterShare)+"% of all starts"),
+       sg(3, P.active<=35, "Not around often: active on only "+Math.round(F.activeRatio)+"% of days"),
+       sg(2, P.reps<=30, "Replies rarely too: only "+fmtNum(p.reps)+" measured replies"),
+       sg(2, P.emo<=30, "Very plain style: hardly any emojis ("+p.emoPerMsg.toFixed(2)+" per message)"),
+       sg(2, P.neu>=55, "Mostly matter of fact: "+Math.round(p.neuShare)+"% of messages read as neutral"),
+       sg(1, u.links<=2, "Does not share links: "+fmtNum(u.links)+" in total"),
+       sg(1, P.avgW>=30, "But when they do talk, it is a proper message: "+p.avgW.toFixed(1)+" words on average")
+     ]},
+    {title:"The Energetic Person", desc:"Sends many messages in a short time and joins chats quickly.",
+     aff:function(){ return Math.round(0.45*P.hourConc+0.3*P.share+0.25*P.fast); },
+     signals:[
+       sg(3, P.hourConc>=85, "Sends messages in a short time more than "+P.hourConc+"% of members: "+Math.round(p.hourConc)+"% of messages land in just their top 4 hours"),
+       sg(3, p.fastPct!==null && P.fast>=80, "Replies in a rush: "+(p.fastPct===null?"No data":p.fastPct+"%")+" of replies within 5 minutes"),
+       sg(3, p.peakWin && p.peakWin.share>=35, "Has a busiest time window: "+Math.round(p.peakWin? p.peakWin.share : 0)+"% of messages in their busiest window ("+(p.peakWin? p.peakWin.range : "")+")"),
+       sg(2, P.share>=70, "Lots of energy: "+p.share.toFixed(1)+"% of all messages, more than "+P.share+"% of members"),
+       sg(2, P.starter>=60 && p.starters>=3, "Starts new chats: "+fmtNum(p.starters)+" starts"),
+       sg(2, P.reps>=60, "Jumps into conversations: "+fmtNum(p.reps)+" replies"),
+       sg(1, P.emo>=50, "Expressive bursts: averages "+p.emoPerMsg.toFixed(2)+" emojis per message"),
+       sg(1, P.pos>=45, "Positive messages: "+Math.round(p.posShare)+"% of messages read as positive")
+     ]},
+    {title:"The Storyteller", desc:"Sends long messages with full details about things.",
+     aff:function(){ return Math.round(0.4*P.long+0.3*P.avgW+0.3*P.media); },
+     signals:[
+       sg(3, P.long>=80, "Long messages are their style: "+Math.round(p.longPct)+"% are 16 or more words, more than "+P.long+"% of members"),
+       sg(3, P.avgW>=75, "Writes more per message than "+P.avgW+"% of members: "+p.avgW.toFixed(1)+" words on average"),
+       sg(3, P.media>=65 && u.media>=4, "Shares media with messages: "+fmtNum(u.media)+" photos, videos or stickers shared"),
+       sg(2, p.peakWin && p.peakWin.k==="eve", "Evenings are their main time: "+Math.round(p.peakWin? p.peakWin.share : 0)+"% of messages land in their evening window"),
+       sg(2, p.catalyst && P.catalyst>=55, "People reply to their long messages: "+(p.catalyst? p.catalyst.pct : 0)+"% of their messages get a reply within 10 minutes"),
+       sg(2, P.starter>=55 && p.starters>=2, "Starts new chats too: "+fmtNum(p.starters)+" conversation starts"),
+       sg(1, P.express>=50, "Writes with full detail: expressiveness "+p.expressScore+" of 100"),
+       sg(1, P.active>=45, "Around often enough to keep the story going: active on "+Math.round(F.activeRatio)+"% of days")
+     ]},
+    {title:"The Debater", desc:"Asks questions and gives detailed replies in discussions.",
+     aff:function(){ return Math.round(0.35*P.q+0.3*P.reps+0.35*P.avgW); },
+     signals:[
+       sg(3, P.q>=75, "Questions everything: a question in "+Math.round(p.qRate)+"% of messages, more than "+P.q+"% of members"),
+       sg(3, P.reps>=75 && p.reps>=8, "Always answers back: "+fmtNum(p.reps)+" replies, more than "+P.reps+"% of members"),
+       sg(3, P.avgW>=70, "Argues in full sentences: "+p.avgW.toFixed(1)+" words per message on average"),
+       sg(2, u.questions>=5 && p.reps>=5, "Asks and answers in equal measure: "+fmtNum(u.questions)+" questions and "+fmtNum(p.reps)+" replies"),
+       sg(2, P.long>=60, "Makes long points: "+Math.round(p.longPct)+"% of messages are 16 or more words"),
+       sg(2, p.catalyst && P.catalyst>=50, "Their points get responses: "+(p.catalyst? p.catalyst.pct : 0)+"% replied to within 10 minutes"),
+       sg(1, P.partners>=55, "Debates with many people: chats alongside "+fmtNum(F.partners)+" members"),
+       sg(1, P.speed>=45 && p.repMed!==null, "Comes back quickly: usually replies within "+(p.repMed===null?"No data":fmtDur(p.repMed)))
+     ]},
+    {title:"The Sharer", desc:"Shares media and links with the group on a regular basis.",
+     aff:function(){ return Math.round(0.4*P.media+0.4*P.linkShare+0.2*P.express); },
+     signals:[
+       sg(3, P.media>=80, "Shares more media than "+P.media+"% of members: "+Math.round(p.mediaShare)+"% of messages are photos, videos or stickers"),
+       sg(3, P.linkShare>=75 && u.links>=3, "Shares more links than "+P.linkShare+"% of members: "+fmtNum(u.links)+" links, "+p.linkShare.toFixed(1)+"% of their messages"),
+       sg(3, P.links>=75 && u.links>=4, "Shares things with the group: "+fmtNum(u.links)+" links shared in total"),
+       sg(2, P.express>=60, "Shares with feeling: expressiveness "+p.expressScore+" of 100"),
+       sg(2, p.catalyst && P.catalyst>=50, "People look at what they share: "+(p.catalyst? p.catalyst.pct : 0)+"% of messages get a reply within 10 minutes"),
+       sg(2, P.starter>=50 && p.starters>=2, "Often shares first: "+fmtNum(p.starters)+" conversation starts"),
+       sg(1, P.emo>=45, "Adds emojis to what they share: "+p.emoPerMsg.toFixed(2)+" per message"),
+       sg(1, P.active>=45, "Shares most days: active on "+Math.round(F.activeRatio)+"% of chat days")
+     ]},
+    {title:"The Emoji Person", desc:"Uses a lot of emojis in most messages.",
+     aff:function(){ return Math.round(0.6*P.emo+0.4*P.express); },
+     signals:[
+       sg(3, P.emo>=85, "Uses more emojis than "+P.emo+"% of members: "+p.emoPerMsg.toFixed(2)+" in every message"),
+       sg(3, p.emoPerMsg>=1, "Averages at least one emoji per message: "+p.emoPerMsg.toFixed(2)+" per message across "+fmtNum(u.msgs)+" messages"),
+       sg(3, P.express>=80, "Among the most expressive here: expressiveness "+p.expressScore+" of 100"),
+       sg(2, p.topEmojis && p.topEmojis.length>=2, "Has favourite emojis: the top two are used "+(p.topEmojis&&p.topEmojis.length>=2? fmtNum(p.topEmojis[0].v)+" and "+fmtNum(p.topEmojis[1].v) : "0")+" times"),
+       sg(2, P.pos>=55, "Emojis keep it cheerful: "+Math.round(p.posShare)+"% of messages read as positive"),
+       sg(2, P.short>=55, "Short and emoji led: "+Math.round(p.shortPct)+"% of messages are 5 words or fewer"),
+       sg(1, P.media>=45, "Mixes media in too: "+Math.round(p.mediaShare)+"% of messages are media"),
+       sg(1, p.catalyst && P.catalyst>=45, "People react to them: "+(p.catalyst? p.catalyst.pct : 0)+"% of messages get a reply within 10 minutes")
+     ]},
+    {title:"The Group's Main Person", desc:"Sends the most messages and starts many chats in this group.",
+     aff:function(){ return Math.round(0.35*P.share+0.3*P.starter+0.35*P.catalyst); },
+     signals:[
+       sg(3, isTopSender, "Sends the most messages here: "+p.share.toFixed(1)+"% of all messages, the most of anyone"),
+       sg(3, isTopStarter, "Starts more chats than anyone: "+fmtNum(p.starters)+" starts, "+Math.round(p.starterShare)+"% of all starts"),
+       sg(3, P.catalyst>=80 && p.catalyst, "Everyone responds to them: "+(p.catalyst? p.catalyst.pct : 0)+"% of messages get a reply within 10 minutes, more than "+P.catalyst+"% of members"),
+       sg(2, P.share>=85, "Talks more than "+P.share+"% of members"),
+       sg(2, P.partners>=75 && F.partners>=3, "Talks with many people: chats alongside "+fmtNum(F.partners)+" different members"),
+       sg(2, P.active>=70, "Present almost every day: active on "+fmtNum(p.activeDays)+" days"),
+       sg(1, P.speed>=55 && p.repMed!==null, "Replies to others on a regular basis: usually within "+(p.repMed===null?"No data":fmtDur(p.repMed))),
+       sg(1, P.emo>=45, "Friendly tone: "+p.emoPerMsg.toFixed(2)+" emojis per message")
+     ]},
+    {title:"The Question Asker", desc:"Asks more questions than most people in the group.",
+     aff:function(){ return Math.round(0.65*P.q+0.35*P.questions); },
+     signals:[
+       sg(3, P.q>=90, "Asks at a higher rate than "+P.q+"% of members: a question in "+Math.round(p.qRate)+"% of messages"),
+       sg(3, p.qRate>=30, "Nearly one in three messages is a question: "+Math.round(p.qRate)+"% of all their messages"),
+       sg(3, P.questions>=85, "Has asked "+fmtNum(u.questions)+" questions in total, more than "+P.questions+"% of members"),
+       sg(2, u.questions>=8 && u.questions>=p.reps, "Asks at least as much as they answer: "+fmtNum(u.questions)+" questions vs "+fmtNum(p.reps)+" replies"),
+       sg(2, P.starter>=55 && p.starters>=2, "Starts chats with a question: "+fmtNum(p.starters)+" conversation starts"),
+       sg(2, P.linkShare>=50, "Shares finds to ask about: "+fmtNum(u.links)+" links shared"),
+       sg(1, P.avgW>=40, "Questions come with context: "+p.avgW.toFixed(1)+" words per message"),
+       sg(1, P.active>=40, "Around asking most days: active on "+Math.round(F.activeRatio)+"% of days")
+     ]},
+    {title:"The Long Writer", desc:"Writes long messages most of the time.",
+     aff:function(){ return Math.round(0.6*P.avgW+0.4*P.long); },
+     signals:[
+       sg(3, P.avgW>=90, "Writes longer than "+P.avgW+"% of members: "+p.avgW.toFixed(1)+" words per message on average"),
+       sg(3, p.avgW>=14, "Proper paragraphs: averages "+p.avgW.toFixed(1)+" words every message"),
+       sg(3, P.long>=85, "Most messages are long: "+Math.round(p.longPct)+"% are 16 or more words, more than "+P.long+"% of members"),
+       sg(2, P.short<=20 || p.shortPct<=8, "Almost never sends a short reply: only "+Math.round(p.shortPct)+"% are 5 words or fewer"),
+       sg(2, P.neu>=50, "Measured and detailed tone: "+Math.round(p.neuShare)+"% of messages read as neutral"),
+       sg(2, P.speed<=45 && p.repMed!==null, "Writes at their own pace: usually replies in "+(p.repMed===null?"No data":fmtDur(p.repMed))),
+       sg(1, u.links>=3 || P.q>=50, u.links>=3? "Backs it up with links: "+fmtNum(u.links)+" shared" : "Asks considered questions: a question in "+Math.round(p.qRate)+"% of messages"),
+       sg(1, P.emo<=45, "Words over emojis: only "+p.emoPerMsg.toFixed(2)+" emojis per message")
+     ]},
+    {title:"The Short Texter", desc:"Fast, brief and always in the chat.",
+     aff:function(){ return Math.round(0.45*P.short+0.3*(100-P.avgW)+0.25*P.speed); },
+     signals:[
+       sg(3, P.short>=85, "Shorter than "+P.short+"% of members: "+Math.round(p.shortPct)+"% of messages are 5 words or fewer"),
+       sg(3, P.avgW<=15, "Among the briefest here: just "+p.avgW.toFixed(1)+" words per message"),
+       sg(3, P.speed>=70 && p.repMed!==null, "Replies almost instantly: usually within "+(p.repMed===null?"No data":fmtDur(p.repMed))+", faster than "+P.speed+"% of members"),
+       sg(2, p.fastPct!==null && P.fast>=65, "Most replies land within minutes: "+(p.fastPct===null?"No data":p.fastPct+"%")+" within 5 minutes"),
+       sg(2, P.reps>=60, "Always in the flow: "+fmtNum(p.reps)+" replies"),
+       sg(2, P.long<=25, "Long messages are rare: only "+Math.round(p.longPct)+"% are 16 or more words"),
+       sg(1, P.day>=50, "Mostly a daytime texter: "+Math.round(F.dayShare)+"% of messages between 9 AM and 5 PM"),
+       sg(1, P.active>=45, "Texts most days: active on "+Math.round(F.activeRatio)+"% of chat days")
+     ]},
+    {title:"The Peacemaker", desc:"Keeps the chat tone positive and speaks in a friendly way.",
+     aff:function(){ return Math.round(0.35*P.pos+0.35*P.partners+0.3*P.reps); },
+     signals:[
+       sg(3, P.pos>=75 && p.posRatio!==null && p.posRatio>=60, "Kind tone: "+(p.posRatio===null?"No data":p.posRatio+"%")+" of up or down messages are positive, more positive than "+P.pos+"% of members"),
+       sg(3, P.partners>=75 && F.partners>=3, "Talks with everyone, not just a few: chats alongside "+fmtNum(F.partners)+" different members"),
+       sg(3, P.neg<=25, "Rarely negative: only "+Math.round(p.negShare)+"% of messages read as negative"),
+       sg(2, P.reps>=60, "Answers across the group: "+fmtNum(p.reps)+" replies"),
+       sg(2, p.stabilityScore!==null && p.stabilityScore!==undefined && p.stabilityScore>=55, "Steady and calming presence: stability score "+(p.stabilityScore===null?"No data":p.stabilityScore)+" of 100"),
+       sg(2, p.catalyst && P.catalyst>=50, "People reply to their messages: "+(p.catalyst? p.catalyst.pct : 0)+"% get a reply within 10 minutes"),
+       sg(1, P.q>=35 && P.q<=75, "Asks and answers in balance: a question in "+Math.round(p.qRate)+"% of messages"),
+       sg(1, P.active>=50, "A regular calming presence: active on "+Math.round(F.activeRatio)+"% of days")
+     ]},
+    {title:"The Observer", desc:"Active on many days but sends few messages.",
+     aff:function(){ return Math.round(0.4*(100-P.share)+0.4*P.active+0.2*P.neu); },
+     signals:[
+       sg(3, P.share<=20, "Talks far less than most: only "+p.share.toFixed(1)+"% of all messages"),
+       sg(3, P.active>=65, "But here most days: active on "+Math.round(F.activeRatio)+"% of chat days, more than "+P.active+"% of members"),
+       sg(3, P.starter<=25, "Watches conversations rather than starting them: "+Math.round(p.starterShare)+"% of starts"),
+       sg(2, P.consistency>=55, "A quiet regular: consistency score "+p.consistencyScore+" of 100"),
+       sg(2, P.neu>=55, "Matter of fact when they do speak: "+Math.round(p.neuShare)+"% of messages read as neutral"),
+       sg(2, P.avgW>=40, "When they speak it is a proper message: "+p.avgW.toFixed(1)+" words on average"),
+       sg(1, P.emo<=40, "Plain style: "+p.emoPerMsg.toFixed(2)+" emojis per message"),
+       sg(1, P.reps>=25 && P.reps<=60, "Joins in sometimes: "+fmtNum(p.reps)+" measured replies")
+     ]}
+  ];
+  types.forEach(function(t){
+    t.matched=t.signals.filter(function(s){ return s.ok; }).length;
+    t.score=t.signals.reduce(function(a,s){ return a+(s.ok? s.w : 0); }, 0);
+    t.uniq=t.signals.filter(function(s){ return s.ok && s.w>=3; }).length;
+    /* Distinctiveness discount: a pile of everyday signals alone must
+       not outvote a type whose own unique signals matched. No unique
+       signal halves the score; exactly one trims it. */
+    if (!t.uniq) t.score*=0.5;
+    else if (t.uniq===1) t.score*=0.85;
+    t.affinity=t.aff();
+  });
+  var byTitle={}; types.forEach(function(t){ byTitle[t.title]=t; });
+  /* Guardrails: the prediction must match the member's most distinctive
+     behaviour, whatever the weighted scores say. */
+  if (isTopSender && isTopStarter){
+    ["The Quiet Person","The Good Listener","The Deep Thinker","The Observer"].forEach(function(tt){ byTitle[tt].score*=0.25; });
+    byTitle["The Social Person"].score+=3;
+  } else if (isTopSender){
+    byTitle["The Quiet Person"].score*=0.3;
+  }
+  if (isFastest && F.shortPct>=M.short){ byTitle["The Deep Thinker"].score*=0.25; byTitle["The Long Writer"].score*=0.25; }
+  var ranked=types.slice().sort(function(a,b){ return (b.score-a.score) || (b.matched-a.matched) || (b.affinity-a.affinity); });
+  if (isMostNight){
+    var no=byTitle["The Night Person"], ix=ranked.indexOf(no);
+    if (ix>0){ ranked.splice(ix,1); ranked.unshift(no); }
+  }
+  var best=ranked[0];
+  var top3=ranked.slice(0,3).map(function(t){ return {title:t.title, matched:t.matched, total:t.signals.length}; });
+  /* Weak match guard: a confident type needs real evidence. If the
+     winner matched fewer than 3 of its 8 signs, matched no unique
+     (weight 3) sign at all, or it only just beat the runner up on
+     score with modest signs of its own, the honest answer is "No
+     clear type yet" with the closest matches shown, not a confident
+     label dressed up as fact. (The near tie is judged on the ranking
+     score itself: the affinity blends cluster tightly across types
+     that share signals, and the guardrails can reorder the ranking,
+     so an affinity gap would flag strong winners as weak.) */
+  var runnerUp=ranked[1];
+  var weakMatch = best.matched<3 || best.uniq<1 || (runnerUp && (best.score-runnerUp.score)<=1 && best.matched<=4);
+  if (weakMatch){
+    var closeWhy=best.signals.filter(function(s){ return s.ok; }).sort(function(a,b){ return b.w-a.w; }).map(function(s){ return s.text; });
+    if (closeWhy.length<2){
+      closeWhy.push("Share of all messages: "+p.share.toFixed(1)+"% ("+fmtNum(u.msgs)+" messages), vs a group median of "+M.share.toFixed(1)+"%");
+      closeWhy.push("Average message length: "+p.avgW.toFixed(1)+" words, vs a group median of "+M.avgW.toFixed(1));
+    }
+    return {weak:true, title:"No clear type yet",
+      desc:"Only "+best.matched+" of "+best.signals.length+" signs matched clearly for the closest type, and the top matches sit close together, so no single type stands out for this person yet. The closest matches are shown above.",
+      matched:best.matched, total:best.signals.length, dims:dims, why:closeWhy.slice(0,4), top3:top3};
+  }
+  var why=best.signals.filter(function(s){ return s.ok; }).sort(function(a,b){ return b.w-a.w; }).map(function(s){ return s.text; });
+  /* Fallback lines are plain facts with real numbers, never the text of
+     a signal that did not match (that text would claim the opposite). */
+  if (why.length<3){
+    var facts=[
+      "Share of all messages: "+p.share.toFixed(1)+"% ("+fmtNum(u.msgs)+" messages), vs a group median of "+M.share.toFixed(1)+"%",
+      "Average message length: "+p.avgW.toFixed(1)+" words, vs a group median of "+M.avgW.toFixed(1),
+      "Active on "+fmtNum(p.activeDays)+" of "+fmtNum(totalDays)+" days in this chat"
+    ];
+    facts.forEach(function(f){ if (why.length<3 && why.indexOf(f)<0) why.push(f); });
+  }
+  return {title:best.title, desc:best.desc, matched:best.matched, total:best.signals.length, dims:dims, why:why.slice(0,4), top3:top3};
+}
+function renderPsych(st){
+  var sel=document.getElementById("psychSelect");
+  var profBox=document.getElementById("psychProfile");
+  var overBox=document.getElementById("psychOverview");
+  var countBox=document.getElementById("psychCount");
+  /* Profiles and predicted types come from the full chat cache, never
+     from the filtered stats passed in: the filters only pick which
+     member is shown, so a member reads identically in every view. */
+  var pst=psychStats()||st;
+  var names=Object.keys(pst.users).sort(function(a,b){ return pst.users[b].msgs-pst.users[a].msgs; });
+  if (!names.length || !pst.total){
+    sel.innerHTML=""; if (countBox) countBox.textContent="";
+    profBox.innerHTML='<p class="empty">No data for the current filters.</p>';
+    overBox.innerHTML='<p class="empty">No data for the current filters.</p>';
+    return;
+  }
+  if (countBox) countBox.textContent=fmtNum(names.length)+(names.length===1? " member" : " members");
+  var cur=sel.value;
+  sel.innerHTML=names.map(function(n){ return '<option value="'+escapeHTML(n)+'">'+escapeHTML(n)+'</option>'; }).join("");
+  /* A specific person in the top Chat member filter chooses which
+     member profile is displayed here; with All members up top, the
+     Psychology selector itself chooses. Either way the profile shown
+     is the cached full chat one. */
+  var uf=document.getElementById("userFilter").value;
+  if (uf && uf!=="__all__" && names.indexOf(uf)>=0) cur=uf;
+  if (names.indexOf(cur)<0) cur=names[0];
+  sel.value=cur;
+  var entry=psychFor(cur);
+  var p=entry? entry.p : psychProfile(cur, pst);
+  var pt=entry? entry.pt : predictType(p, pst);
+  var color=PALETTE[names.indexOf(cur)%PALETTE.length];
+  var initials=cur.trim().split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("")||"?";
+  function chip(l,v){ return '<div class="px-chip"><span>'+l+'</span><b>'+v+'</b></div>'; }
+  function chipW(l,v){ return '<div class="px-chip wide"><span>'+l+'</span><b>'+v+'</b></div>'; }
+  /* Predicted type hero: who, type, dimension bars, why lines */
+  var dimsHTML=pt.dims.map(function(d){ return '<div><div class="px-dim-top"><span>'+d.label+'</span><b>'+d.v+' / 100</b></div><div class="px-dim-bar"><span style="width:'+d.v+'%"></span></div><div class="px-dim-src">'+escapeHTML(d.src)+'</div></div>'; }).join("");
+  var pill=pt.insufficient? "Too few messages to predict" : (pt.weak? "Few clear signs: closest matches only" : pt.matched+" of "+pt.total+" signs point to this type");
+  /* Top predictions live inside the coloured hero card, at its top,
+     where the main prediction is: the primary type first and most
+     prominent, with the second and third ranked types right beside it,
+     each with its matched sign count. They appear nowhere else. */
+  var top3HTML="";
+  if (pt.insufficient){
+    top3HTML='<div class="px-top3"><h4>Top predictions</h4><p class="px-topnote">Not enough data yet: only '+fmtNum(p.u.msgs)+' messages in this chat, so no type can be ranked fairly. Types appear once a member has 10 or more messages in the chat.</p></div>';
+  } else if (pt.top3 && pt.top3.length){
+    top3HTML='<div class="px-top3"><h4>'+(pt.weak? "Closest matches" : "Top predictions")+'</h4><div class="px-top3-row">'
+      +pt.top3.map(function(t,i){ return '<span class="px-t3'+(i===0?" first":"")+'"><b>'+(i+1)+'.</b> '+escapeHTML(t.title)+' \u00B7 '+t.matched+' of '+t.total+' signs</span>'; }).join("")
+      +'</div></div>';
+  }
+  var hero='<div class="px-type"><div class="px-type-top"><span class="avatar" style="background:'+color+'">'+escapeHTML(initials)+'</span>'
+    +'<div class="px-who"><b title="'+escapeHTML(cur)+'">'+escapeHTML(cur)+'</b><span>'+fmtNum(p.u.msgs)+' messages · '+p.share.toFixed(1)+'% of this chat</span></div>'
+    +'<span class="px-pill">'+pill+'</span></div>'
+    +top3HTML
+    +'<div class="px-typetitle">'+escapeHTML(pt.title)+'</div><p class="px-typedesc">'+escapeHTML(pt.desc)+'</p>'
+    +(pt.insufficient? "" : '<p class="px-typedesc" style="margin-top:6px;font-size:12.5px">This type is relative to this group: it compares this person with the other members of this chat only.</p>')
+    +'<div class="px-dims">'+dimsHTML+'</div>'
+    +'<div class="px-why"><h4>Why we think so</h4><ul>'+pt.why.map(function(w){ return '<li>'+escapeHTML(w)+'</li>'; }).join("")+'</ul></div></div>';
+  var inshort='<p class="px-inshort"><b>In short</b><span>'+escapeHTML(p.summary)+'.</span></p>';
+  /* Communication style */
+  var comm = chip("Messages", fmtNum(p.u.msgs)+" · "+p.share.toFixed(1)+"% of chat")
+    + chip("Words per message", p.avgW.toFixed(1))
+    + chip("Short (5 words or fewer)", Math.round(p.shortPct)+"%")
+    + chip("Long (16 or more words)", Math.round(p.longPct)+"%")
+    + chip("Questions asked", fmtNum(p.u.questions)+" · "+Math.round(p.qRate)+"%")
+    + chip("Emojis per message", p.emoPerMsg.toFixed(2))
+    + chip("Media shared", fmtNum(p.u.media)+" · "+Math.round(p.mediaShare)+"%")
+    + chip("Links shared", fmtNum(p.u.links)+" · "+p.linkShare.toFixed(1)+"%")
+    + (p.topEmojis.length? chipW("Top emojis", p.topEmojis.map(function(e){ return escapeHTML(e.label)+" \u00D7"+fmtNum(e.v); }).join(" · ")) : "");
+  /* Emotional profile */
+  var moodTrend=p.monthlyPos.length? p.monthlyPos.slice(-6).map(function(x){ var d=new Date(x.k+"-02T12:00:00"); return d.toLocaleDateString("en-GB",{month:"short",year:"2-digit"})+" "+x.pct+"%"; }).join(" \u2192 ") : "No data";
+  var emo = chip("Positive vibe", p.posRatio===null? "No data" : p.posRatio+"% positive vs negative")
+    + chip("Mood stability", p.stabilityScore===null? escapeHTML(p.stability) : p.stabilityScore+"/100 · "+escapeHTML(p.stability))
+    + chip("Consistency", p.consistencyScore+"/100")
+    + chip("Expressiveness", p.expressScore+"/100")
+    + chipW("Sentiment mix", Math.round(p.posShare)+"% positive · "+Math.round(p.neuShare)+"% neutral · "+Math.round(p.negShare)+"% negative")
+    + chipW("Mood trend", escapeHTML(moodTrend));
+  /* Social behavior: a tight grid of small tiles, sized to end at the same
+     height as the other two panels. The six most informative stats are
+     tiles; everything else (engagement breakdown, typical reply time,
+     active days, active pattern, peak time, busiest day, ask and reply
+     counts) is folded into one short line under the grid, so no
+     information is lost. */
+  var soc = chip("Engagement score", p.engage? p.engage.score+" / 100" : "No data")
+    + chip("Role in the chat", escapeHTML(p.role))
+    + chip("Reply pattern", (p.fastPct===null? "No data" : p.fastPct+"% within 5 min")+(p.slowPct===null? "" : " · "+p.slowPct+"% over 60 min"))
+    + chip("Gets replies", p.catalyst? p.catalyst.pct+"% within 10 min" : "No data")
+    + chip("Asks or answers", escapeHTML(p.decision.label.split(":")[0]))
+    + chip("Chats started", fmtNum(p.starters)+" · "+Math.round(p.starterShare)+"% of starts")
+    + (p.partners.length? chipW("Talks most with", p.partners.map(function(x){ return escapeHTML(x.label)+" \u00D7"+fmtNum(x.v); }).join(" · ")) : "");
+  var foldParts=[];
+  if (p.engage) foldParts.push("Engagement: talk "+p.engage.share+", start "+p.engage.starters+", reply "+p.engage.reply+", active "+p.engage.active);
+  if (p.repMed!==null) foldParts.push("Typical reply "+fmtDur(p.repMed)+" ("+fmtNum(p.reps)+" replies)");
+  foldParts.push("Active "+fmtNum(p.activeDays)+" days ("+Math.round(p.activeRatio)+"%)");
+  foldParts.push(escapeHTML(p.pattern)+", peak "+fmtHour(p.peakHour)+", busiest "+escapeHTML(p.busyDay));
+  foldParts.push("Asks "+fmtNum(p.u.questions)+", replies "+fmtNum(p.reps));
+  var socFold='<p class="px-fold">'+foldParts.join(" · ")+'</p>';
+  var panels='<div class="px-panels"><div class="px-panel"><h3>How they talk</h3><div class="px-chips">'+comm+'</div></div>'
+    +'<div class="px-panel"><h3>Mood</h3><div class="px-chips">'+emo+'</div></div>'
+    +'<div class="px-panel"><h3>How they are with people</h3><div class="px-chips tight">'+soc+'</div>'+socFold+'</div></div>';
+  var traitHTML=p.traits.length? p.traits.map(function(t){ return '<span class="px-trait"><b>'+escapeHTML(t.title)+'</b>: <span>'+escapeHTML(t.why)+'</span></span>'; }).join("") : '<span style="color:var(--muted);font-size:13px">No standout traits: this member sits near the group average.</span>';
+  profBox.innerHTML=hero+inshort+panels+'<div class="px-traits">'+traitHTML+'</div>';
+  overBox.innerHTML=names.map(function(n, i){
+    var ee=psychFor(n);
+    var pp=ee? ee.p : psychProfile(n, pst); if (!pp) return "";
+    var tt=ee? ee.pt : predictType(pp, pst);
+    var ini=n.trim().split(/\s+/).slice(0,2).map(function(w){ return w.charAt(0).toUpperCase(); }).join("")||"?";
+    return '<div class="px-grow"><span class="avatar" style="background:'+PALETTE[i%PALETTE.length]+'">'+escapeHTML(ini)+'</span><span class="nm" title="'+escapeHTML(n)+'">'+escapeHTML(n)+'</span><span class="tt"><b>'+escapeHTML(tt.title)+'</b> · '+escapeHTML(pp.topTrait.title)+'</span></div>';
+  }).join("");
+}
+
+function computeUsers(){ var u={}; ALL.forEach(function(m){ u[m.user]=1; }); return u; }
+function escapeHTML(s){ return String(s).replace(/[&<>"']/g, function(ch){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]; }); }
+/* Per-member sentiment as an HTML list: ALL members, inside a scrollable
+   box, every row labelled with counts AND percentages: readable for 2
+   members or 200, and for very skewed distributions. */
+function renderSentMembers(st){
+  var box=document.getElementById("sentMemberList");
+  var note=document.getElementById("sentMemberNote");
+  var names=Object.keys(st.sentUser).map(function(n){ var su=st.sentUser[n]; return {name:n, su:su, tot:su.positive+su.neutral+su.negative}; }).sort(function(a,b){ return b.tot-a.tot; });
+  if (!names.length){ box.innerHTML='<p class="empty">No data for the current filters.</p>'; note.textContent=""; return; }
+  var shown=names;
+  note.textContent = "All "+fmtNum(names.length)+(names.length===1?" member":" members")+": green = positive · grey = neutral · red = negative. The list scrolls.";
+  box.innerHTML=shown.map(function(r){
+    var t=r.tot||1;
+    function pct(v){ return (v/t*100).toFixed(1)+"%"; }
+    var bar=[["positive","#25a55f"],["neutral","#9db3ab"],["negative","#d95f4b"]].map(function(pr){ var v=r.su[pr[0]]; return v>0? '<span style="width:'+(v/t*100)+'%;background:'+pr[1]+'"></span>' : ""; }).join("");
+    return '<div class="sent-row"><span class="nm" title="'+escapeHTML(r.name)+'">'+escapeHTML(r.name)+'</span><div class="sent-bar">'+bar+'</div><span class="pc">Pos '+fmtNum(r.su.positive)+' ('+pct(r.su.positive)+') · Neu '+fmtNum(r.su.neutral)+' ('+pct(r.su.neutral)+') · Neg '+fmtNum(r.su.negative)+' ('+pct(r.su.negative)+')</span></div>';
+  }).join("");
+}
+/* Member search: hides non-matching cards in the All members list. */
+function applyMemberSearch(){
+  var inp=document.getElementById("memberSearch"); if (!inp) return;
+  var q=inp.value.trim().toLowerCase();
+  var list=document.getElementById("memberList"); if (!list) return;
+  var visible=0;
+  Array.prototype.forEach.call(list.querySelectorAll(".mcard"), function(card){
+    var show = (!q || card.textContent.toLowerCase().indexOf(q)>=0);
+    card.style.display = show ? "" : "none";
+    if (show) visible++;
+  });
+  var nm=document.getElementById("memberNoMatch");
+  if (nm) nm.style.display = (q && visible===0) ? "" : "none";
+}
+
+/* ============ Export (counts only) ============ */
+function download(name, content, type){
+  var blob=new Blob([content], {type:type||"text/plain;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 400);
+}
+/* Per user summary CSV: ONE row per user: every user in the current
+   (filtered) selection, same order as the Members list (most messages
+   first). Counts and statistics only: no message text anywhere. */
+function exportCSV(){
+  var st=lastStats; if(!st || !st.total){ showLoadMsg("Nothing to export yet: upload a WhatsApp .txt chat first, then the downloads will work.", true); return; }
+  var rows=[["User","Messages","Share %","Words","Avg words/message","Media","Links","Emojis","Top word","Positive","Neutral","Negative","Active days","Avg reply time","Conversations started","Top trait","Activity pattern"]];
+  var order=sortedItems(Object.fromEntries(Object.keys(st.users).map(function(k){ return [k, st.users[k].msgs]; })));
+  order.forEach(function(it){
+    var n=it.label, u=st.users[n];
+    var topWord=sortedItems(st.userWords[n]||{},1)[0];
+    var su=st.sentUser[n]||{positive:0,neutral:0,negative:0};
+    var reps=st.reply[n]||[];
+    var avgReply=reps.length? fmtDur(reps.reduce(function(a,b){return a+b;},0)/reps.length) : "";
+    var ppe=psychFor(n);
+    var pp=ppe? ppe.p : psychProfile(n, st);
+    rows.push([
+      n,
+      u.msgs,
+      (st.total?(u.msgs/st.total*100).toFixed(1):"0.0"),
+      u.words,
+      (u.msgs?(u.words/u.msgs).toFixed(1):"0"),
+      u.media,
+      u.links,
+      u.emojis,
+      topWord? topWord.label : "",
+      su.positive, su.neutral, su.negative,
+      Object.keys(u.days||{}).length,
+      avgReply,
+      st.starters[n]||0,
+      pp? pp.topTrait.title : "",
+      pp? pp.pattern : ""
+    ]);
+  });
+  download("whatsapp per user summary.csv", rows.map(function(r){ return r.map(function(x){ return '"'+String(x).replace(/"/g,'""')+'"'; }).join(","); }).join("\r\n"), "text/csv;charset=utf-8");
+}
+/* jsPDF's built in fonts cover Latin letters only, so Urdu script
+   used to be stripped to nothing here and names and words became
+   empty or "No data" in the PDFs. Urdu script is now transliterated
+   letter by letter into Latin (Muhammad reads as mhmd, Ali as ali),
+   so the name or word survives in a readable form instead of
+   vanishing. On screen and in the word cloud image the real Urdu
+   script is shown; this applies to PDF text only. */
+var AR_LATIN={"ء":"","آ":"aa","أ":"a","ؤ":"o","إ":"i","ئ":"i","ا":"a","ب":"b","ة":"h","ت":"t","ث":"s","ج":"j","ح":"h","خ":"kh","د":"d","ذ":"z","ر":"r","ز":"z","س":"s","ش":"sh","ص":"s","ض":"z","ط":"t","ظ":"z","ع":"a","غ":"gh","ف":"f","ق":"q","ك":"k","ل":"l","م":"m","ن":"n","ه":"h","و":"o","ى":"a","ي":"i","پ":"p","چ":"ch","ٹ":"t","ڈ":"d","ڑ":"r","گ":"g","ں":"n","ھ":"h","ے":"e","ہ":"h","ی":"i","ک":"k","ٰ":"a","ٱ":"a","ۃ":"h","ۄ":"o","ۆ":"o","ۇ":"u","ۈ":"u","ۋ":"w","ۏ":"o","ێ":"e","ڕ":"r","ڵ":"l","ڨ":"q","ڤ":"v","ە":"a","ّ":"","َ":"","ِ":"","ُ":"","ً":"","ٍ":"","ٌ":"","ْ":""};
+function urduToLatin(s){
+  var out="";
+  for (var i=0;i<s.length;i++){
+    var ch=s.charAt(i);
+    if (ch>="\u0600" && ch<="\u06FF") out += (ch in AR_LATIN)? AR_LATIN[ch] : "";
+    else out += ch;
+  }
+  return out.replace(/\s+/g," ").trim();
+}
+function pdfSafe(s){
+  s=String(s==null?"":s);
+  if (/[\u0600-\u06FF]/.test(s)) s=urduToLatin(s);
+  return s.replace(/[^\x20-\x7E\u00A0-\u00FF]/g,"").trim() || "No data";
+}
+var EMOJI_NAMES = {"\u{1F602}":"Face with tears of joy","\u{1F923}":"Rolling on the floor laughing","\u2764\uFE0F":"Red heart","\u{1F64F}":"Folded hands (thanks / please)","\u{1F44D}":"Thumbs up","\u{1F44E}":"Thumbs down","\u{1F60A}":"Smiling face","\u{1F60D}":"Heart eyes face","\u{1F62D}":"Loudly crying face","\u{1F97A}":"Pleading face","\u{1F605}":"Grinning face with sweat","\u{1F62E}":"Face with open mouth","\u{1F634}":"Sleeping face","\u{1F914}":"Thinking face","\u{1F389}":"Party popper","\u{1F44F}":"Clapping hands","\u{1F525}":"Fire","\u{1F4AF}":"Hundred points","\u{1F494}":"Broken heart","\u{1F621}":"Pouting face","\u{1F631}":"Face screaming in fear","\u{1F44C}":"OK hand","\u{1F4AA}":"Flexed biceps","\u{1F642}":"Slightly smiling face","\u{1F609}":"Winking face","\u{1F917}":"Hugging face","\u2B50":"Star","\u2705":"Check mark button","\u274C":"Cross mark"};
+/* The single PDF button follows the Chat member filter at the top
+   and nothing else. All members there means the overall analysis
+   report for the whole chat. A specific person there means that
+   person's report. The Psychology insights selector only changes
+   whose profile is displayed on screen and never changes the PDF.
+   The button label always says which report it downloads. */
+function pdfTargetPerson(){
+  var uf=document.getElementById("userFilter").value;
+  if (uf && uf!=="__all__") return uf;
+  return null;
+}
+function updatePdfBtn(){
+  var btn=document.getElementById("dlPdf"); if (!btn) return;
+  var person=pdfTargetPerson();
+  if (person) btn.textContent="Download "+person+"'s report (PDF)";
+  else btn.textContent="Download overall report (PDF)";
+}
+function exportSmartPDF(){
+  if (pdfTargetPerson()) exportPersonPDF();
+  else exportPDF();
+}
+function exportPDF(){
+  var st=lastStats;
+  if (!st || !st.total){ showLoadMsg("Nothing to export yet: upload a WhatsApp .txt chat first, then download the PDF report.", true); return; }
+  if (!window.jspdf || !window.jspdf.jsPDF){ showLoadMsg("The PDF library did not load. Please reload the page and try again: the CSV download still works.", true); return; }
+  var doc=new window.jspdf.jsPDF({unit:"pt", format:"a4"});
+  var M=42, PW=595.28, PH=841.89;
+  var orient="portrait", curW=PW, curH=PH, y=0;
+  var C_GREEN=[18,140,126], C_DARK=[7,94,84], C_BRIGHT=[37,211,102], C_INK=[23,37,31], C_MUT=[95,113,104], C_ZEB=[241,246,243], C_LINE=[216,228,221], C_SOFT=[231,246,238], C_WHITE=[255,255,255], C_PALE=[205,238,224], C_FAINT=[247,250,248], C_BORDER=[203,219,210];
+  function CW(){ return curW-M*2; }
+  function setFill(c){ doc.setFillColor(c[0],c[1],c[2]); }
+  function setTxt(c){ doc.setTextColor(c[0],c[1],c[2]); }
+  function gotoPage(o){ doc.addPage("a4", o); orient=o; if (o==="landscape"){ curW=841.89; curH=595.28; } else { curW=PW; curH=PH; } y=56; }
+  function need(h){ if (y+h>curH-58) gotoPage(orient); }
+  function fit(txt, maxW){ txt=pdfSafe(txt); while (txt.length>1 && doc.getTextWidth(txt)>maxW) txt=txt.slice(0,-1); return txt; }
+  function heading(t, sub){
+    need(sub?48:34); y+=8;
+    doc.setFont("helvetica","bold"); doc.setFontSize(14); setTxt(C_DARK);
+    doc.text(t, M, y+12);
+    setFill(C_DARK); doc.rect(M, y+17, 48, 1.6, "F");
+    y+=24;
+    if (sub){ doc.setFont("helvetica","normal"); doc.setFontSize(9); setTxt(C_MUT); var sl=doc.splitTextToSize(pdfSafe(sub), CW()); sl.forEach(function(ln){ doc.text(ln, M, y+3); y+=12; }); y+=2; }
+  }
+  function subhead(t){
+    need(24); y+=5;
+    doc.setFont("helvetica","bold"); doc.setFontSize(11.5); setTxt(C_DARK);
+    doc.text(t, M, y+11); y+=17;
+  }
+  function para(t){
+    doc.setFont("helvetica","normal"); doc.setFontSize(9.5);
+    var lines=doc.splitTextToSize(pdfSafe(t), CW());
+    lines.forEach(function(ln){ need(13); setTxt(C_MUT); doc.text(ln, M, y+10); y+=13; });
+    y+=4;
+  }
+  /* Zebra table for the small portrait tables. The header row repeats
+     automatically when a table flows onto a new page. */
+  function table(headers, rows, widths, opts){
+    opts=opts||{};
+    var baseH=16.5, lineH=11;
+    function isLeft(i){ return i===0 || (opts.align && opts.align[i]==="l"); }
+    function headerRow(){
+      need(baseH+2);
+      setFill(C_DARK); doc.rect(M, y, CW(), baseH, "F");
+      doc.setFont("helvetica","bold"); doc.setFontSize(8.2); setTxt(C_WHITE);
+      var x=M;
+      headers.forEach(function(hcell, i){
+        var txt=fit(hcell, widths[i]-10);
+        if (isLeft(i)) doc.text(txt, x+6, y+11.5);
+        else doc.text(txt, x+widths[i]-6, y+11.5, {align:"right"});
+        x+=widths[i];
+      });
+      y+=baseH;
+    }
+    headerRow();
+    if (!rows.length){ para("No data in this selection."); return; }
+    rows.forEach(function(r, ri){
+      doc.setFont("helvetica","normal"); doc.setFontSize(9.2);
+      var cellLines=r.map(function(cell, i){
+        var txt=pdfSafe(cell);
+        if (opts.wrap && opts.wrap[i]) return doc.splitTextToSize(txt, widths[i]-12);
+        return [fit(txt, widths[i]-12)];
+      });
+      var maxLines=1; cellLines.forEach(function(cl){ if (cl.length>maxLines) maxLines=cl.length; });
+      var rh=Math.max(baseH, maxLines*lineH+4);
+      if (y+rh>curH-58){ gotoPage(orient); headerRow(); }
+      if (ri%2===1){ setFill(C_ZEB); doc.rect(M, y, CW(), rh, "F"); }
+      doc.setFontSize(9.2); setTxt(C_INK);
+      var x=M;
+      cellLines.forEach(function(cl, i){
+        cl.forEach(function(ln, li){
+          doc.setFont("helvetica", (i===0 && opts.boldFirst!==false)?"bold":"normal");
+          if (isLeft(i)) doc.text(ln, x+6, y+11+li*lineH);
+          else doc.text(ln, x+widths[i]-6, y+11+li*lineH, {align:"right"});
+        });
+        x+=widths[i];
+      });
+      doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.6); doc.line(M, y+rh, M+CW(), y+rh);
+      y+=rh;
+    });
+    y+=8;
+  }
+  function kv(rows){
+    rows.forEach(function(r, i){
+      need(18);
+      if (i%2===1){ setFill(C_ZEB); doc.rect(M, y, CW(), 16.5, "F"); }
+      doc.setFont("helvetica","bold"); doc.setFontSize(9.5); setTxt(C_DARK);
+      doc.text(fit(r[0], CW()*0.4), M+8, y+11.5);
+      doc.setFont("helvetica","normal"); setTxt(C_INK);
+      doc.text(fit(r[1], CW()*0.58-14), M+CW()*0.42, y+11.5);
+      doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.6); doc.line(M, y+16.5, M+CW(), y+16.5);
+      y+=16.5;
+    });
+    y+=7;
+  }
+  function kpiRow(items){
+    var bw=(CW()-24)/4, bh=46;
+    need(bh+6);
+    items.forEach(function(it, i){
+      var x=M+i*(bw+8);
+      setFill(C_WHITE); doc.setDrawColor(C_BORDER[0],C_BORDER[1],C_BORDER[2]); doc.setLineWidth(0.9);
+      doc.roundedRect(x, y, bw, bh, 6, 6, "FD");
+      setFill(C_BRIGHT); doc.roundedRect(x+8, y, bw-16, 3.5, 1.5, 1.5, "F");
+      doc.setFont("helvetica","bold"); doc.setFontSize(14.5); setTxt(C_DARK);
+      doc.text(fit(it[0], bw-12), x+bw/2, y+24, {align:"center"});
+      doc.setFont("helvetica","bold"); doc.setFontSize(7.5); setTxt(C_MUT);
+      doc.text(fit(it[1].toUpperCase(), bw-10), x+bw/2, y+37, {align:"center"});
+    });
+    y+=bh+8;
+  }
+  /* Compact landscape table: ONE tight row per member, small font, header
+     repeated on every page: a 150-member chat fits in a few pages. */
+  function memberTable(headers, rows, widths, leftCols){
+    var TW=widths.reduce(function(a,b){ return a+b; }, 0);
+    var baseH=15, rowH=13;
+    function headerRow(){
+      need(baseH+2);
+      setFill(C_DARK); doc.rect(M, y, TW, baseH, "F");
+      doc.setFont("helvetica","bold"); doc.setFontSize(7.5); setTxt(C_WHITE);
+      var x=M;
+      headers.forEach(function(hcell, i){
+        var txt=fit(hcell, widths[i]-8);
+        if (leftCols[i]) doc.text(txt, x+5, y+10.5);
+        else doc.text(txt, x+widths[i]-5, y+10.5, {align:"right"});
+        x+=widths[i];
+      });
+      y+=baseH;
+    }
+    headerRow();
+    rows.forEach(function(r, ri){
+      if (y+rowH>curH-58){ gotoPage("landscape"); headerRow(); }
+      if (ri%2===1){ setFill(C_ZEB); doc.rect(M, y, TW, rowH, "F"); }
+      doc.setFontSize(8); setTxt(C_INK);
+      var x=M;
+      r.forEach(function(cell, i){
+        var txt=fit(cell, widths[i]-8);
+        doc.setFont("helvetica", i===1? "bold":"normal");
+        if (leftCols[i]) doc.text(txt, x+5, y+9.5);
+        else doc.text(txt, x+widths[i]-5, y+9.5, {align:"right"});
+        x+=widths[i];
+      });
+      doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.5); doc.line(M, y+rowH, M+TW, y+rowH);
+      y+=rowH;
+    });
+    y+=8;
+  }
+  /* ---- derived overview values ---- */
+  var days=Object.keys(st.daily).length||1;
+  var dKeys=Object.keys(st.daily).sort();
+  function fmtD(k){ var d=new Date(k+"T12:00:00"); return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); }
+  var range=dKeys.length? (fmtD(dKeys[0])+" to "+fmtD(dKeys[dKeys.length-1])) : "No data";
+  var bd=sortedItems(st.daily,1)[0], bestDay="No data";
+  if (bd){ var dd=new Date(bd.label+"T12:00:00"); bestDay=dd.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+" ("+fmtNum(bd.v)+" messages)"; }
+  var bhI=0; st.hours.forEach(function(v,i){ if (v>st.hours[bhI]) bhI=i; });
+  var bestHour=st.total? ((bhI%12||12)+" "+(bhI<12?"AM":"PM")+" ("+fmtNum(st.hours[bhI])+" messages)") : "No data";
+  var streakTxt=fmtNum(st.streak.len)+(st.streak.len===1?" day":" days");
+  if (st.streak.len>1 && st.streak.from) streakTxt+="  ("+fmtD(st.streak.from)+" to "+fmtD(st.streak.to)+")";
+  var chatName=(SOURCE||"Uploaded chat").replace(/^Your file\s*/,"").replace(/"/g,"");
+  var genWhen=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+", "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  var memberOrder=sortedItems(Object.fromEntries(Object.keys(st.users).map(function(k){ return [k, st.users[k].msgs]; })));
+  /* Per-member psychology, computed once and reused by the member table,
+     the type distribution and the trait counts. */
+  var profiles=memberOrder.map(function(it){
+    var ee=psychFor(it.label);
+    var pp=ee? ee.p : psychProfile(it.label, st);
+    var pt=ee? ee.pt : (pp? predictType(pp, st) : null);
+    return {name:it.label, u:st.users[it.label], pp:pp, pt:pt};
+  });
+  var typeCounts={}, traitCounts={};
+  profiles.forEach(function(pr){
+    var t=pr.pt? pr.pt.title : "No data"; typeCounts[t]=(typeCounts[t]||0)+1;
+    if (pr.pp){ var tr=pr.pp.topTrait.title; traitCounts[tr]=(traitCounts[tr]||0)+1; }
+  });
+  var typeDist=sortedItems(typeCounts, 99);
+  var domEmoIt=sortedItems(st.emo,1)[0];
+  var topWordIt=sortedItems(st.wordCount,1)[0];
+  var topMember=memberOrder[0];
+  /* ---- page 1: executive summary. Clean text only header: title,
+     report name, chat name and date. No drawn logo art or decorative
+     graphics anywhere in this report: tables, KPI boxes, drawn bars
+     and numbers only, plus the word cloud image (data). ---- */
+  setTxt(C_DARK); doc.setFont("helvetica","bold"); doc.setFontSize(20);
+  doc.text("WhatsApp Chat Analyzer", M, 54);
+  doc.setFont("helvetica","normal"); doc.setFontSize(12.5); setTxt(C_INK);
+  doc.text("Chat Analysis Report", M, 72);
+  doc.setFontSize(9.5); setTxt(C_MUT);
+  doc.text(fit("Chat: "+chatName, CW()*0.62), M, 88);
+  doc.text(fit("Generated: "+genWhen, CW()*0.38), PW-M, 88, {align:"right"});
+  doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.8); doc.line(M, 96, PW-M, 96);
+  y=112;
+  kpiRow([[fmtNum(st.total),"Total messages"],[fmtNum(st.words),"Total words"],[fmtNum(st.media),"Media shared"],[fmtNum(st.links),"Links shared"]]);
+  kpiRow([[(st.total/days).toFixed(1),"Avg messages / day"],[fmtNum(memberOrder.length),"Members"],[bestDay.split(" (")[0],"Most active day"],[bestHour.split(" (")[0],"Most active hour"]]);
+  need(30);
+  setFill(C_SOFT); doc.setDrawColor(C_BORDER[0],C_BORDER[1],C_BORDER[2]); doc.setLineWidth(0.9);
+  doc.roundedRect(M, y, CW(), 26, 6, 6, "FD");
+  doc.setFont("helvetica","bold"); doc.setFontSize(11); setTxt(C_DARK);
+  doc.text(fit("Longest active streak: "+streakTxt, CW()-24), M+12, y+17);
+  y+=34;
+  heading("Top insights");
+  kv([["Chat period",range],
+      ["Busiest day",bestDay],
+      ["Busiest hour",bestHour],
+      ["Top member", topMember? (topMember.label+": "+fmtNum(topMember.v)+" messages ("+(st.total?(topMember.v/st.total*100).toFixed(1):"0.0")+"%)") : "No data"],
+      ["Dominant emotion", domEmoIt? (domEmoIt.label+": "+fmtNum(domEmoIt.v)+" messages matched") : "No data"],
+      ["Top word overall", topWordIt? (topWordIt.label+" ("+fmtNum(topWordIt.v)+")") : "No data"],
+      ["Sentiment overall", "Positive "+fmtNum(st.sent.positive)+" \u00B7 Neutral "+fmtNum(st.sent.neutral)+" \u00B7 Negative "+fmtNum(st.sent.negative)],
+      ["Average message length", (st.total?(st.words/st.total).toFixed(1):"0")+" words"]]);
+  heading("Most used words");
+  var cloudURL=wordCloudDataURL(sortedItems(st.wordCount,20), 1020, 300);
+  if (cloudURL){ need(158); doc.addImage(cloudURL, "PNG", M, y, CW(), 150); y+=158; }
+  else { if (y+205>curH-58) gotoPage(orient); y=pdfWordBars(doc, sortedItems(st.wordCount,20), 15, M, y, CW()); }
+  para("Person types in this chat: "+typeDist.map(function(it){ return it.label+" \u00D7"+fmtNum(it.v); }).join(" \u00B7 ")+". One compact row per member follows on the next pages, then a short psychology summary.");
+  /* ---- all members: one compact landscape table ---- */
+  gotoPage("landscape");
+  heading("All members ("+fmtNum(memberOrder.length)+")", "One row per member: activity, style, sentiment and predicted person type together. Positivity % is positive vs positive+negative messages.");
+  memberTable(
+    ["#","Member","Msgs","Share","Words","Avg/msg","Media","Links","Emojis","Top word","Pos %","Predicted type","Top trait"],
+    profiles.map(function(pr, i){
+      var u=pr.u, pp=pr.pp;
+      var tw=sortedItems(st.userWords[pr.name]||{},1)[0];
+      return [String(i+1), pr.name, fmtNum(u.msgs), (st.total?(u.msgs/st.total*100).toFixed(1):"0.0")+"%",
+        fmtNum(u.words), (u.msgs?(u.words/u.msgs).toFixed(1):"0"), fmtNum(u.media), fmtNum(u.links), fmtNum(u.emojis),
+        tw? tw.label : "No data",
+        pp? (pp.posRatio!==null? pp.posRatio+"%" : Math.round(pp.posShare)+"%") : "No data",
+        pr.pt? pr.pt.title : "No data",
+        pp? pp.topTrait.title : "No data"];
+    }),
+    [26,118,40,40,46,36,38,34,40,76,40,114,108],
+    {0:true,1:true,9:true,11:true,12:true});
+  /* ---- short psychology summary ---- */
+  gotoPage("portrait");
+  heading("Psychology summary", "Predicted from chat behaviour with the same rule based heuristic as the on screen section: not a personality test or clinical assessment.");
+  subhead("Person type distribution");
+  table(["Person type","Members"], typeDist.map(function(it){ return [it.label, fmtNum(it.v)]; }), [358,153]);
+  subhead("Most common traits");
+  table(["Trait","Members"], sortedItems(traitCounts, 8).map(function(it){ return [it.label, fmtNum(it.v)]; }), [358,153]);
+  subhead("Conversation starters: top 5");
+  var stAll=sortedItems(st.starters, 999);
+  var stTotal=stAll.reduce(function(a,x){ return a+x.v; },0);
+  if (stAll.length) table(["Member","Conversations started","Share"], stAll.slice(0,5).map(function(it){ return [it.label, fmtNum(it.v), (stTotal?(it.v/stTotal*100).toFixed(1):"0.0")+"%"]; }), [250,130,131]);
+  else para("No conversation starters measured in this selection.");
+  para("Counts and statistics only: no message text is included anywhere in this report.");
+  /* ---- footers + running header on continuation pages ---- */
+  var pages=doc.getNumberOfPages();
+  for (var p=1; p<=pages; p++){
+    doc.setPage(p);
+    var pw=doc.internal.pageSize.getWidth(), ph=doc.internal.pageSize.getHeight();
+    if (p>1){
+      doc.setFont("helvetica","bold"); doc.setFontSize(9.5); setTxt(C_DARK);
+      doc.text("WhatsApp Chat Analyzer", M, 34);
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); setTxt(C_MUT);
+      doc.text("Chat Analysis Report", M, 45);
+      doc.text(fit(chatName, (pw-M*2)*0.45), pw-M, 34, {align:"right"});
+      doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.8); doc.line(M, 50, pw-M, 50);
+    }
+    doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.7); doc.line(M, ph-40, pw-M, ph-40);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8); setTxt(C_MUT);
+    doc.text("WhatsApp Chat Analyzer: counts and statistics only. No message text is included in this report.", M, ph-25);
+    doc.setFont("helvetica","bold"); setTxt(C_DARK);
+    doc.text("Page "+p+" of "+pages, pw-M, ph-25, {align:"right"});
+  }
+  doc.save("whatsapp chat report.pdf");
+}
+
+/* ============ Word cloud image for the PDFs ============ */
+/* Renders a word cloud on an OFFSCREEN canvas (words sized by count,
+   multi colour palette, a few words vertical) and returns a PNG data
+   URL for jsPDF addImage. Returns null on any failure so callers fall
+   back to a drawn bar list. Single word tokens only: the cloud shows
+   which words are used most, never message text. */
+function wordCloudDataURL(items, W, H){
+  try{
+    if (!items || !items.length) return null;
+    var cv=document.createElement("canvas");
+    var SC=2; cv.width=W*SC; cv.height=H*SC;
+    var c=cv.getContext("2d"); if (!c) return null;
+    c.scale(SC,SC);
+    c.fillStyle="#ffffff"; c.fillRect(0,0,W,H);
+    var top=items.slice(0,40), maxV=top[0].v, placed=[];
+    top.forEach(function(it, idx){
+      var size=12+(it.v/maxV)*38;
+      c.font="700 "+size+"px 'Segoe UI', Arial, sans-serif";
+      var w=c.measureText(it.label).width, h=size*0.82, rot=(idx%6===3)?-Math.PI/2:0;
+      var bw=rot? h:w, bh=rot? w:h;
+      var cx=W/2, cy=H/2, done=false;
+      for (var t=0; t<1500 && !done; t++){
+        var ang=t*0.55, rad=2.2*t*0.55;
+        var x=cx+rad*Math.cos(ang)*1.5-bw/2, y=cy+rad*Math.sin(ang)-bh/2;
+        if (x<4||y<4||x+bw>W-4||y+bh>H-4) continue;
+        var hit=false;
+        for (var j=0;j<placed.length;j++){ var p=placed[j]; if (x<p.x+p.w+2 && x+bw>p.x-2 && y<p.y+p.h+2 && y+bh>p.y-2){ hit=true; break; } }
+        if (hit) continue;
+        placed.push({x:x,y:y,w:bw,h:bh});
+        c.save(); c.translate(x+bw/2, y+bh/2); c.rotate(rot); c.fillStyle=CLOUD_COLORS[idx%CLOUD_COLORS.length]; c.textAlign="center"; c.textBaseline="middle"; c.fillText(it.label,0,0); c.restore();
+        done=true;
+      }
+    });
+    if (!placed.length) return null;
+    return cv.toDataURL("image/png");
+  }catch(e){ return null; }
+}
+/* Fallback when the cloud image cannot be rendered: a drawn bar list of
+   the top words inside the PDF. Returns the new y. The caller makes
+   sure a fresh page area is available first. */
+function pdfWordBars(doc, items, n, M, y, W){
+  var top=items.slice(0,n);
+  if (!top.length) return y;
+  var maxV=top[0].v;
+  top.forEach(function(it){
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(23,37,31);
+    var lbl=pdfSafe(it.label);
+    while (lbl.length>1 && doc.getTextWidth(lbl)>104) lbl=lbl.slice(0,-1);
+    doc.text(lbl, M, y+9);
+    var bw=(W-196)*(it.v/maxV);
+    doc.setFillColor(18,140,126); doc.rect(M+112, y+2, Math.max(bw,2), 7, "F");
+    doc.setFont("helvetica","bold"); doc.setTextColor(7,94,84);
+    doc.text(fmtNum(it.v), M+120+Math.max(bw,2), y+9);
+    y+=13;
+  });
+  return y+5;
+}
+/* True once the user has personally picked a member in the Psychology
+   selector (set by its change listener). Used by the person report to
+   decide whether the top member fallback note applies. */
+var psychTouched=false;
+
+/* ============ Person report PDF: a DIFFERENT design for ONE member ====
+   Profile band with initials avatar, compact stat tiles, a psychology
+   type card with drawn dimension bars and trait chips, engagement and
+   mood rows, the member's own word cloud image with their top 10 words,
+   and a sentiment bar. Compact spacing throughout so everything fits
+   in few pages. Counts and statistics only: no message text. */
+function exportPersonPDF(){
+  var st=lastStats;
+  if (!st || !st.total){ showLoadMsg("Nothing to export yet: upload a WhatsApp .txt chat first, then download the person report.", true); return; }
+  if (!window.jspdf || !window.jspdf.jsPDF){ showLoadMsg("The PDF library did not load. Please reload the page and try again: the CSV download still works.", true); return; }
+  var person=pdfTargetPerson();
+  if (!person || !st.users[person]){ exportPDF(); return; }
+  var usedTop=false;
+  var ppe2=psychFor(person);
+  var pp=ppe2? ppe2.p : psychProfile(person, st);
+  if (!pp){ showLoadMsg("No data for that member in this selection.", true); return; }
+  var pt=ppe2? ppe2.pt : predictType(pp, st);
+  var u=pp.u;
+  var su=st.sentUser[person]||{positive:0,neutral:0,negative:0};
+  var doc=new window.jspdf.jsPDF({unit:"pt", format:"a4"});
+  var M=42, PW=595.28, PH=841.89, y=0;
+  var C_GREEN=[18,140,126], C_DARK=[7,94,84], C_BRIGHT=[37,211,102], C_INK=[23,37,31], C_MUT=[95,113,104], C_ZEB=[241,246,243], C_LINE=[216,228,221], C_SOFT=[231,246,238], C_WHITE=[255,255,255], C_PALE=[205,238,224], C_BORDER=[203,219,210], C_POS=[37,165,95], C_NEU=[157,179,171], C_NEG=[217,95,75];
+  function CW(){ return PW-M*2; }
+  function setFill(c){ doc.setFillColor(c[0],c[1],c[2]); }
+  function setTxt(c){ doc.setTextColor(c[0],c[1],c[2]); }
+  function need(h){ if (y+h>PH-58){ doc.addPage(); y=56; } }
+  function fit(txt, maxW){ txt=pdfSafe(txt); while (txt.length>1 && doc.getTextWidth(txt)>maxW) txt=txt.slice(0,-1); return txt; }
+  function heading(t){ need(34); y+=8; doc.setFont("helvetica","bold"); doc.setFontSize(14); setTxt(C_DARK); doc.text(t, M, y+12); setFill(C_DARK); doc.rect(M, y+17, 44, 1.6, "F"); y+=25; }
+  function subhead(t){ need(22); doc.setFont("helvetica","bold"); doc.setFontSize(11); setTxt(C_DARK); doc.text(t, M, y+10); y+=17; }
+  function para(t){ doc.setFont("helvetica","normal"); doc.setFontSize(9.5); setTxt(C_MUT); doc.splitTextToSize(pdfSafe(t), CW()).forEach(function(ln){ need(13); doc.text(ln, M, y+10); y+=13; }); y+=4; }
+  function tileRow(items){
+    var n=items.length, gap=6, bw=(CW()-gap*(n-1))/n, bh=42;
+    need(bh+6);
+    items.forEach(function(it, i){
+      var x=M+i*(bw+gap);
+      setFill(C_WHITE); doc.setDrawColor(C_BORDER[0],C_BORDER[1],C_BORDER[2]); doc.setLineWidth(0.8);
+      doc.roundedRect(x, y, bw, bh, 5, 5, "FD");
+      setFill(C_GREEN); doc.roundedRect(x+7, y, bw-14, 3, 1.5, 1.5, "F");
+      doc.setFont("helvetica","bold"); doc.setFontSize(12.5); setTxt(C_DARK);
+      doc.text(fit(it[0], bw-10), x+bw/2, y+22, {align:"center"});
+      doc.setFont("helvetica","bold"); doc.setFontSize(6.6); setTxt(C_MUT);
+      doc.text(fit(it[1].toUpperCase(), bw-8), x+bw/2, y+34, {align:"center"});
+    });
+    y+=bh+7;
+  }
+  function kv2(rows){
+    rows.forEach(function(r, i){
+      need(16);
+      if (i%2===1){ setFill(C_ZEB); doc.rect(M, y, CW(), 15.5, "F"); }
+      doc.setFont("helvetica","bold"); doc.setFontSize(9.3); setTxt(C_DARK);
+      doc.text(fit(r[0], CW()*0.32), M+7, y+11);
+      doc.setFont("helvetica","normal"); setTxt(C_INK);
+      doc.text(fit(r[1], CW()*0.64), M+CW()*0.34, y+11);
+      y+=15.5;
+    });
+    y+=6;
+  }
+  /* ---- header: clean text only. Name, person type, match strength,
+     chat name and date. No avatar art, no pill graphic, no decorative
+     band: tables, tiles, drawn bars and numbers only below, plus the
+     word cloud image (data). ---- */
+  var chatName=(SOURCE||"Uploaded chat").replace(/^Your file\s*/,"").replace(/"/g,"");
+  var genWhen=new Date().toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+", "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+  var pillTxt=pt.insufficient? "Too few messages to predict" : (pt.weak? "Few clear signs: closest matches only" : pt.matched+" of "+pt.total+" signs point to this type");
+  setTxt(C_DARK); doc.setFont("helvetica","bold"); doc.setFontSize(20);
+  doc.text(fit(person, CW()), M, 54);
+  doc.setFont("helvetica","normal"); doc.setFontSize(11.5); setTxt(C_INK);
+  doc.text(fit(pt.insufficient? "Person type: not enough data yet" : pt.title+"  \u00B7  Top trait: "+pp.topTrait.title, CW()), M, 72);
+  doc.setFontSize(9.5); setTxt(C_MUT);
+  doc.text(fit("Match strength: "+pillTxt, CW()), M, 86);
+  doc.text(fit("Person report  \u00B7  Chat: "+chatName, CW()*0.62), M, 100);
+  doc.text(fit("Generated: "+genWhen, CW()*0.38), PW-M, 100, {align:"right"});
+  doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.8); doc.line(M, 108, PW-M, 108);
+  y=124;
+  if (usedTop) para("No single member was picked, so this report covers the most active member in this chat.");
+  /* ---- key stats ---- */
+  heading("At a glance");
+  var dayKeys=Object.keys(u.days||{}).sort();
+  var uStreak=0, run=0, prevD=null;
+  dayKeys.forEach(function(k){ var d=new Date(k+"T12:00:00"); if (prevD && Math.round((d-prevD)/86400000)===1) run++; else run=1; if (run>uStreak) uStreak=run; prevD=d; });
+  tileRow([[fmtNum(u.msgs),"Messages"],[pp.share.toFixed(1)+"%","Share of chat"],[fmtNum(u.words),"Words"],[pp.avgW.toFixed(1),"Words per message"],[fmtNum(u.emojis),"Emojis"]]);
+  tileRow([[fmtNum(u.media),"Media shared"],[fmtNum(u.links),"Links shared"],[fmtNum(pp.activeDays),"Active days"],[fmtNum(uStreak)+(uStreak===1?" day":" days"),"Longest streak"],[fmtHour(pp.peakHour),"Peak hour"]]);
+  para("In short: "+pp.summary+".");
+  /* ---- psychology: type card, dimension bars, trait chips ---- */
+  heading("Personality and psychology");
+  doc.setFont("helvetica","normal"); doc.setFontSize(10);
+  var descLines=doc.splitTextToSize(pdfSafe(pt.desc), CW()-28);
+  var whyItems=pt.why.map(function(w){ return doc.splitTextToSize(pdfSafe(w), CW()-50); });
+  var whyCount=0; whyItems.forEach(function(l){ whyCount+=l.length; });
+  var cardH=54+descLines.length*13+whyCount*12.5;
+  need(cardH+6);
+  var cardY=y;
+  setFill(C_SOFT); doc.roundedRect(M, cardY, CW(), cardH, 8, 8, "F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(15); setTxt(C_DARK);
+  doc.text(fit(pt.title, CW()-28), M+14, cardY+22);
+  var cy=cardY+38;
+  doc.setFont("helvetica","normal"); doc.setFontSize(10); setTxt(C_INK);
+  descLines.forEach(function(l){ doc.text(l, M+14, cy); cy+=13; });
+  cy+=3;
+  doc.setFont("helvetica","bold"); doc.setFontSize(9.5); setTxt(C_DARK); doc.text("Why we think so", M+14, cy); cy+=12.5;
+  doc.setFont("helvetica","normal"); doc.setFontSize(9.3); setTxt(C_MUT);
+  whyItems.forEach(function(lines){ lines.forEach(function(l, li){ doc.text(li===0? "\u2022  "+l : "    "+l, M+14, cy); cy+=12.5; }); });
+  y=cardY+cardH+8;
+  if (!pt.insufficient && pt.top3 && pt.top3.length>1) para("Top 3 matches: "+pt.top3.map(function(t, i){ return (i+1)+". "+t.title+" ("+t.matched+" of "+t.total+" signs)"; }).join("  \u00B7  "));
+  subhead("How they score");
+  pt.dims.forEach(function(d){
+    need(16);
+    doc.setFont("helvetica","bold"); doc.setFontSize(9); setTxt(C_DARK);
+    doc.text(d.label, M, y+9);
+    var bx=M+58, bw2=CW()-58-40;
+    setFill(C_LINE); doc.roundedRect(bx, y+2, bw2, 8, 4, 4, "F");
+    if (d.v>0){ setFill(C_GREEN); doc.roundedRect(bx, y+2, Math.max(bw2*d.v/100, 8), 8, 4, 4, "F"); }
+    doc.setFont("helvetica","bold"); setTxt(C_INK); doc.text(d.v+" / 100", M+CW(), y+9, {align:"right"});
+    y+=15;
+  });
+  y+=3;
+  if (pp.traits.length){
+    subhead("Trait badges");
+    var tx=M, ty=y;
+    need(20);
+    pp.traits.slice(0,10).forEach(function(t){
+      doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+      var w=doc.getTextWidth(pdfSafe(t.title))+16;
+      if (tx+w>M+CW()){ tx=M; ty+=20; if (ty+18>PH-58){ doc.addPage(); ty=56; } }
+      setFill(C_WHITE); doc.setDrawColor(C_GREEN[0],C_GREEN[1],C_GREEN[2]); doc.setLineWidth(0.8);
+      doc.roundedRect(tx, ty, w, 15, 7, 7, "FD");
+      setTxt(C_DARK); doc.text(pdfSafe(t.title), tx+w/2, ty+10.5, {align:"center"});
+      tx+=w+6;
+    });
+    y=ty+22;
+  }
+  /* ---- engagement, mood and people ---- */
+  heading("Engagement, mood and people");
+  kv2([
+    ["Engagement score", pp.engage? pp.engage.score+" of 100 (talk "+pp.engage.share+", start "+pp.engage.starters+", reply "+pp.engage.reply+", active "+pp.engage.active+")" : "No data"],
+    ["Role in the chat", pp.role],
+    ["Response pattern", (pp.fastPct===null? "No data" : pp.fastPct+"% of replies within 5 min")+(pp.slowPct===null? "" : ", "+pp.slowPct+"% over 60 min")],
+    ["Typical reply time", pp.repMed===null? "No data" : fmtDur(pp.repMed)+" across "+fmtNum(pp.reps)+" replies"],
+    ["Gets replies", pp.catalyst? pp.catalyst.pct+"% of their messages answered within 10 min" : "No data"],
+    ["Asks or answers", pp.decision.label+" (asks "+fmtNum(u.questions)+", replies "+fmtNum(pp.reps)+")"],
+    ["Talks most with", pp.partners.length? pp.partners.map(function(x){ return x.label+" ("+fmtNum(x.v)+")"; }).join(", ") : "No data"],
+    ["Mood stability", pp.stabilityScore===null? pp.stability : pp.stabilityScore+" of 100 ("+pp.stability+")"],
+    ["Consistency", pp.consistencyScore+" of 100"],
+    ["Expressiveness", pp.expressScore+" of 100"],
+    ["Activity pattern", pp.pattern+", peak "+fmtHour(pp.peakHour)+", busiest "+pp.busyDay],
+    ["Conversations started", fmtNum(pp.starters)+" ("+Math.round(pp.starterShare)+"% of all starts)"]
+  ]);
+  /* ---- most used words: cloud image + top 10 list ---- */
+  heading("Most used words");
+  var pCloud=wordCloudDataURL(sortedItems(st.userWords[person]||{}, 25), 1020, 280);
+  if (pCloud){ need(146); doc.addImage(pCloud, "PNG", M, y, CW(), 140); y+=148; }
+  else { need(140); y=pdfWordBars(doc, sortedItems(st.userWords[person]||{}, 10), 10, M, y, CW()); }
+  var tw10=sortedItems(st.userWords[person]||{}, 10);
+  if (tw10.length){
+    var colW=CW()/2;
+    for (var wi=0; wi<tw10.length; wi+=2){
+      need(15);
+      for (var off=0; off<2; off++){
+        var wit=tw10[wi+off]; if (!wit) continue;
+        var wx=M+off*colW;
+        doc.setFont("helvetica","bold"); doc.setFontSize(9.3); setTxt(C_DARK);
+        doc.text((wi+off+1)+".", wx, y+10);
+        doc.setFont("helvetica","normal"); setTxt(C_INK);
+        doc.text(fit(wit.label, colW-72), wx+18, y+10);
+        doc.setFont("helvetica","bold"); setTxt(C_DARK);
+        doc.text(fmtNum(wit.v), wx+colW-10, y+10, {align:"right"});
+      }
+      y+=15;
+    }
+    y+=6;
+  } else para("No words counted for this member in this selection.");
+  /* ---- sentiment ---- */
+  heading("Sentiment");
+  var stot=(su.positive+su.neutral+su.negative)||1;
+  need(24);
+  var sx=M;
+  [[su.positive,C_POS],[su.neutral,C_NEU],[su.negative,C_NEG]].forEach(function(sg){
+    if (sg[0]>0){ var sw=CW()*sg[0]/stot; setFill(sg[1]); doc.rect(sx, y, sw, 13, "F"); sx+=sw; }
+  });
+  y+=21;
+  para("Positivity: "+(pp.posRatio===null? "No data" : pp.posRatio+"% of up or down messages are positive")+". Mix: Positive "+fmtNum(su.positive)+" ("+Math.round(pp.posShare)+"%)  \u00B7  Neutral "+fmtNum(su.neutral)+" ("+Math.round(pp.neuShare)+"%)  \u00B7  Negative "+fmtNum(su.negative)+" ("+Math.round(pp.negShare)+"%).");
+  para("Counts and statistics only: no message text is included anywhere in this report. The person type is predicted from chat behaviour with a rule based heuristic: not a personality test or clinical assessment.");
+  /* ---- footers + running header on continuation pages ---- */
+  var pages=doc.getNumberOfPages();
+  for (var p=1; p<=pages; p++){
+    doc.setPage(p);
+    var pw=doc.internal.pageSize.getWidth(), ph=doc.internal.pageSize.getHeight();
+    if (p>1){
+      doc.setFont("helvetica","bold"); doc.setFontSize(9.5); setTxt(C_DARK);
+      doc.text("WhatsApp Chat Analyzer", M, 34);
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5); setTxt(C_MUT);
+      doc.text("Person Report", M, 45);
+      doc.text(fit(person, (pw-M*2)*0.45), pw-M, 34, {align:"right"});
+      doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.8); doc.line(M, 50, pw-M, 50);
+    }
+    doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.7); doc.line(M, ph-40, pw-M, ph-40);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8); setTxt(C_MUT);
+    doc.text("WhatsApp Chat Analyzer: counts and statistics only. No message text is included in this report.", M, ph-25);
+    doc.setFont("helvetica","bold"); setTxt(C_DARK);
+    doc.text("Page "+p+" of "+pages, pw-M, ph-25, {align:"right"});
+  }
+  doc.save("whatsapp person report.pdf");
+}
+
+/* ============ Loading & events ============ */
+function showLoadMsg(text, isErr){
+  var el=document.getElementById("loadMsg");
+  el.textContent=text; el.className="loadmsg "+(isErr?"err":"ok"); el.hidden=false;
+}
+function setData(msgs, label){
+  SOURCE=label||"";
+  ALL=msgs.slice().sort(function(a,b){ return a.date-b.date; });
+  var sel=document.getElementById("userFilter"); var cur=sel.value;
+  sel.innerHTML='<option value="__all__">All members</option>'+Object.keys(computeUsers()).sort().map(function(n){ return '<option value="'+escapeHTML(n)+'">'+escapeHTML(n)+'</option>'; }).join("");
+  if (cur!=="__all__" && computeUsers()[cur]) sel.value=cur;
+  if (ALL.length){ document.getElementById("dateFrom").min=dayKey(ALL[0].date); document.getElementById("dateFrom").max=dayKey(ALL[ALL.length-1].date); document.getElementById("dateTo").min=dayKey(ALL[0].date); document.getElementById("dateTo").max=dayKey(ALL[ALL.length-1].date); }
+  render();
+}
+var fileInput=document.getElementById("fileInput");
+function openPicker(){ fileInput.click(); }
+/* Minimal ZIP reader in plain JavaScript: finds the first .txt entry
+   in a WhatsApp .zip export and returns its text. ZIP entries are
+   either stored as they are or raw DEFLATE compressed, which the
+   browser decompresses with DecompressionStream. No library needed. */
+function zipEntryText(buf){
+  var bytes=new Uint8Array(buf), dv=new DataView(buf);
+  function u16(o){ return dv.getUint16(o,true); }
+  function u32(o){ return dv.getUint32(o,true); }
+  var dec=new TextDecoder("utf-8");
+  var eocd=-1, minStart=Math.max(0, bytes.length-65557);
+  for (var i=bytes.length-22; i>=minStart; i--){ if (u32(i)===0x06054b50){ eocd=i; break; } }
+  if (eocd<0) return Promise.reject(new Error("no end of central directory"));
+  var count=u16(eocd+10), p=u32(eocd+16), entry=null;
+  for (var n=0; n<count; n++){
+    if (p+46>bytes.length || u32(p)!==0x02014b50) break;
+    var nl=u16(p+28), xl=u16(p+30), cl=u16(p+32);
+    var name=dec.decode(bytes.subarray(p+46, p+46+nl));
+    if (!entry && /\.txt$/i.test(name) && u32(p+20)>0) entry={method:u16(p+10), csize:u32(p+20), lho:u32(p+42)};
+    p+=46+nl+xl+cl;
+  }
+  if (!entry) return Promise.reject(new Error("no txt inside"));
+  var lh=entry.lho;
+  if (u32(lh)!==0x04034b50) return Promise.reject(new Error("bad local header"));
+  var start=lh+30+u16(lh+26)+u16(lh+28);
+  var comp=bytes.subarray(start, start+entry.csize);
+  if (entry.method===0) return Promise.resolve(dec.decode(comp));
+  if (entry.method!==8 || typeof DecompressionStream==="undefined") return Promise.reject(new Error("unsupported compression"));
+  var stream=new Blob([comp]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+  return new Response(stream).arrayBuffer().then(function(ab){ return dec.decode(new Uint8Array(ab)); });
+}
+function showFileStats(fileName, msgs){
+  var users={}, min=null, max=null;
+  msgs.forEach(function(m){
+    users[m.user]=1;
+    if (!min || m.date<min) min=m.date;
+    if (!max || m.date>max) max=m.date;
+  });
+  var fmtD=function(d){ return d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}); };
+  document.getElementById("dropTitle").textContent="Your chat is loaded";
+  document.getElementById("dsFile").textContent=fileName;
+  document.getElementById("dsMsgs").textContent=fmtNum(msgs.length);
+  document.getElementById("dsMembers").textContent=fmtNum(Object.keys(users).length);
+  document.getElementById("dsDates").textContent=(min && max)? (dayKey(min)===dayKey(max)? fmtD(min) : fmtD(min)+" to "+fmtD(max)) : "";
+}
+function acceptChatText(text, fileName){
+  var msgs=parseChat(text);
+  if (!msgs.length){
+    showLoadMsg("No chat messages were found in \""+fileName+"\". Please upload a WhatsApp chat exported as .txt (in WhatsApp: open a chat, tap More / Export chat, choose Without media). Both Android and iPhone exports work.", true);
+    return;
+  }
+  setData(msgs, "Your file \""+fileName+"\"");
+  showFileStats(fileName, msgs);
+  var note="Loaded "+fmtNum(msgs.length)+" messages from your file: every chart below now shows your chat.";
+  if (msgs.dateCertain===false) note+=" Dates were read as day first (03/04 means 3 April): no date in this file made the order certain.";
+  else if (msgs.dateFmt==="MDY") note+=" Dates were read as month first, matching this export.";
+  showLoadMsg(note, false);
+}
+function handleFile(f){
+  if (!f) return;
+  if (/\.zip$/i.test(f.name) || f.type==="application/zip"){
+    if (!f.arrayBuffer){ showLoadMsg("That file is a .zip: WhatsApp packed the chat inside it. Extract / unzip it first, then upload the .txt chat file inside.", true); return; }
+    f.arrayBuffer().then(function(buf){ return zipEntryText(buf); }).then(function(text){
+      acceptChatText(text, f.name);
+    }).catch(function(){
+      showLoadMsg("That .zip could not be opened in this browser. Extract / unzip it first, then upload the .txt chat file inside.", true);
+    });
+    return;
+  }
+  var rd=new FileReader();
+  rd.onerror=function(){ showLoadMsg("The file could not be read. Please try exporting the chat once more, then upload the file.", true); };
+  rd.onload=function(){ acceptChatText(String(rd.result||""), f.name); };
+  rd.readAsText(f);
+}
+document.getElementById("uploadBtn").addEventListener("click", openPicker);
+fileInput.addEventListener("change", function(ev){
+  var f=ev.target.files && ev.target.files[0];
+  ev.target.value=""; // so picking the same file again still fires change
+  handleFile(f);
+});
+var dropZone=document.getElementById("dropZone");
+dropZone.addEventListener("click", openPicker);
+document.getElementById("browseBtn").addEventListener("click", function(ev){ ev.stopPropagation(); openPicker(); });
+dropZone.addEventListener("keydown", function(ev){ if (ev.key==="Enter" || ev.key===" "){ ev.preventDefault(); openPicker(); } });
+dropZone.addEventListener("dragover", function(ev){ ev.preventDefault(); dropZone.classList.add("drag"); });
+dropZone.addEventListener("dragleave", function(){ dropZone.classList.remove("drag"); });
+dropZone.addEventListener("drop", function(ev){
+  ev.preventDefault(); dropZone.classList.remove("drag");
+  var f=ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+  handleFile(f);
+});
+window.addEventListener("dragover", function(ev){ ev.preventDefault(); });
+window.addEventListener("drop", function(ev){ ev.preventDefault(); });
+["userFilter","dateFrom","dateTo"].forEach(function(id){ document.getElementById(id).addEventListener("change", render); });
+document.getElementById("memberSearch").addEventListener("input", applyMemberSearch);
+document.getElementById("psychSelect").addEventListener("change", function(){ psychTouched=true; if (lastStats) renderPsych(lastStats); });
+document.getElementById("clearFilters").addEventListener("click", function(){ document.getElementById("userFilter").value="__all__"; document.getElementById("dateFrom").value=""; document.getElementById("dateTo").value=""; render(); });
+document.getElementById("dlCsv").addEventListener("click", exportCSV);
+document.getElementById("dlPdf").addEventListener("click", exportSmartPDF);
+var rsz; window.addEventListener("resize", function(){ clearTimeout(rsz); rsz=setTimeout(render, 200); });
+/* sticky nav offset */
+function setNavTop(){ var h=document.querySelector("header.top").offsetHeight; document.documentElement.style.setProperty("--navtop", h+"px"); document.querySelectorAll("section.card").forEach(function(s){ s.style.scrollMarginTop=(h+64)+"px"; }); }
+window.addEventListener("resize", setNavTop);
+render();
+setNavTop();
+</script>
+</body>
+</html>
