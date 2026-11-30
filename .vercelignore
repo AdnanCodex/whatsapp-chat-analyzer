@@ -1,0 +1,12 @@
+# Vercel hosts only the static browser demo. The Python server code,
+# models and tests are excluded so Vercel does not try to bundle them
+# as a serverless function (the scientific stack exceeds its size limit).
+# The full project lives on GitHub and GitHub Pages.
+api/
+src/
+tests/
+models/
+scripts/
+streamlit_app.py
+requirements.txt
+requirements-dev.txt
