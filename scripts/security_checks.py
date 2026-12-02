@@ -197,6 +197,24 @@ def main():
     check(".gitignore blocks raw data", "data/raw/" in gitignore)
     check(".gitignore blocks processed data", "data/processed/" in gitignore)
 
+    security_doc = (ROOT / "SECURITY.md").read_text(encoding="utf-8")
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    check(
+        "Security docs state OWASP ruleset is not enabled",
+        "OWASP managed ruleset is not enabled" in security_doc
+        and "OWASP managed ruleset is not enabled" in readme,
+    )
+    check(
+        "Security docs do not claim OWASP ruleset enabled",
+        "managed OWASP and Bot Protection rulesets are enabled" not in security_doc
+        and "Firewall OWASP/Bot Protection rulesets" not in readme,
+    )
+    check(
+        "Security docs state Bot Protection Challenge",
+        "Bot Protection set to Challenge" in security_doc
+        and "Bot Protection set to Challenge" in readme,
+    )
+
     vercelignore = (ROOT / ".vercelignore").read_text(encoding="utf-8")
     for token in ["api/", "src/", "tests/", "models/", "scripts/", "streamlit_app.py", "requirements"]:
         check(f".vercelignore excludes {token}", token in vercelignore)
