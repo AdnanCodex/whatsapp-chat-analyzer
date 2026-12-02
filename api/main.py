@@ -19,9 +19,12 @@ built-in rule-based lexicon is used instead and the response is labelled
 
 from __future__ import annotations
 
+import asyncio
 import csv
+import hashlib
 import io
 import json
+import os
 import sys
 import time
 import uuid
@@ -30,7 +33,7 @@ from pathlib import Path
 
 import pandas as pd
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
-from fastapi.responses import StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 
 # Work root on sys.path so ``src.preprocessor`` imports cleanly.
 WORK_ROOT = Path(__file__).resolve().parent.parent
@@ -55,8 +58,21 @@ __version__ = "1.0.0"
 
 SYSTEM_USER = "group_notification"
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
+MAX_UPLOAD_CONTENT_LENGTH = MAX_UPLOAD_BYTES + 1024 * 1024  # multipart overhead
+UPLOAD_READ_CHUNK_BYTES = 1024 * 1024
 UPLOAD_TTL_SECONDS = 30 * 60  # parsed uploads expire after 30 minutes
 MAX_STORED_UPLOADS = 20  # cap in-memory retention across uploads
+MAX_CONCURRENT_UPLOADS = 2  # bound CPU-heavy parsing work
+RATE_LIMIT_WINDOW_SECONDS = 60
+RATE_LIMIT_GENERAL_REQUESTS = 600
+RATE_LIMIT_UPLOAD_REQUESTS = 30
+RATE_LIMIT_UPLOAD_WINDOW_SECONDS = 5 * 60
+RATE_LIMIT_EXPORT_REQUESTS = 120
+TRUST_PROXY_HEADERS = os.getenv("TRUST_PROXY_HEADERS", "").strip().lower() in {
+    "1",
+    "true",
+    "yes",
+}
 
 # ---------------------------------------------------------------------------
 # Trained models + metrics (loaded once at startup; failure -> rule-based)
@@ -64,6 +80,29 @@ MAX_STORED_UPLOADS = 20  # cap in-memory retention across uploads
 METRICS_PATH = WORK_ROOT / "models" / "metrics.json"
 SENTIMENT_MODEL_PATH = WORK_ROOT / "models" / "sentiment_model.pkl"
 EMOTION_MODEL_PATH = WORK_ROOT / "models" / "emotion_model.pkl"
+SENTIMENT_MODEL_SHA256 = "ebd205825cf99aa56e50cf10decbec2f0aca29a9c3c52370546a0da21808f8e0"
+EMOTION_MODEL_SHA256 = "dc57e2cccff248a9a8cf7bb02b53c9a7651c1fa23fcb5bf2d84746f0b005998f"
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _verified_model_path(path: Path, expected_sha256: str) -> Path:
+    """Return path only when the pickle bytes match the pinned hash.
+
+    Pickle/joblib loading can execute code stored in the file, so the API
+    verifies the exact model bytes before loading and falls back to the
+    rule-based lexicon on any mismatch.
+    """
+    actual = _sha256_file(path)
+    if actual != expected_sha256:
+        raise ValueError(f"model hash mismatch for {path.name}")
+    return path
 
 
 def _load_metrics() -> dict:
@@ -103,8 +142,12 @@ def _load_models() -> None:
     try:
         import joblib
 
-        _sentiment_model = joblib.load(SENTIMENT_MODEL_PATH)
-        _emotion_model = joblib.load(EMOTION_MODEL_PATH)
+        _sentiment_model = joblib.load(
+            _verified_model_path(SENTIMENT_MODEL_PATH, SENTIMENT_MODEL_SHA256)
+        )
+        _emotion_model = joblib.load(
+            _verified_model_path(EMOTION_MODEL_PATH, EMOTION_MODEL_SHA256)
+        )
     except Exception as exc:  # noqa: BLE001 - fall back, never crash startup
         _sentiment_model = None
         _emotion_model = None
@@ -122,10 +165,11 @@ STORE: dict[str, dict] = {}
 app = FastAPI(title="WhatsApp Chat Analyzer API", version=__version__)
 
 
-@app.middleware("http")
-async def security_headers(request: Request, call_next):
-    """Add no-store and browser hardening headers to every API response."""
-    response = await call_next(request)
+_RATE_BUCKETS: dict[tuple[str, str], tuple[float, int]] = {}
+_UPLOAD_SEMAPHORE = asyncio.Semaphore(MAX_CONCURRENT_UPLOADS)
+
+
+def _add_security_headers(response):
     response.headers["Cache-Control"] = "no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["Referrer-Policy"] = "no-referrer"
@@ -139,6 +183,90 @@ async def security_headers(request: Request, call_next):
     )
     response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
     return response
+
+
+def _client_ip(request: Request) -> str:
+    if TRUST_PROXY_HEADERS:
+        forwarded = request.headers.get("x-forwarded-for", "")
+        if forwarded:
+            return forwarded.split(",", 1)[0].strip() or "unknown"
+    return request.client.host if request.client else "unknown"
+
+
+def _rate_limit_retry_after(
+    request: Request, bucket: str, limit: int, window_seconds: int
+) -> int | None:
+    now = time.monotonic()
+    key = (bucket, _client_ip(request))
+    window_start, count = _RATE_BUCKETS.get(key, (now, 0))
+    if now - window_start >= window_seconds:
+        window_start, count = now, 0
+    count += 1
+    _RATE_BUCKETS[key] = (window_start, count)
+    if len(_RATE_BUCKETS) > 4096:
+        stale = [
+            item_key
+            for item_key, (started, _) in _RATE_BUCKETS.items()
+            if now - started >= max(window_seconds, RATE_LIMIT_UPLOAD_WINDOW_SECONDS)
+        ]
+        for item_key in stale:
+            _RATE_BUCKETS.pop(item_key, None)
+    if count > limit:
+        return max(1, int(window_seconds - (now - window_start)) + 1)
+    return None
+
+
+def _preflight_limit_response(request: Request):
+    path = request.url.path
+    if path == "/upload" and request.method.upper() == "POST":
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                if int(content_length) > MAX_UPLOAD_CONTENT_LENGTH:
+                    return JSONResponse(
+                        {"detail": "file too large (max 50 MB)"}, status_code=413
+                    )
+            except ValueError:
+                return JSONResponse(
+                    {"detail": "invalid content length"}, status_code=400
+                )
+        retry_after = _rate_limit_retry_after(
+            request,
+            "upload",
+            RATE_LIMIT_UPLOAD_REQUESTS,
+            RATE_LIMIT_UPLOAD_WINDOW_SECONDS,
+        )
+    elif path.startswith("/export/"):
+        retry_after = _rate_limit_retry_after(
+            request,
+            "export",
+            RATE_LIMIT_EXPORT_REQUESTS,
+            RATE_LIMIT_WINDOW_SECONDS,
+        )
+    else:
+        retry_after = _rate_limit_retry_after(
+            request,
+            "general",
+            RATE_LIMIT_GENERAL_REQUESTS,
+            RATE_LIMIT_WINDOW_SECONDS,
+        )
+    if retry_after is not None:
+        response = JSONResponse(
+            {"detail": "rate limit exceeded; please retry later"}, status_code=429
+        )
+        response.headers["Retry-After"] = str(retry_after)
+        return response
+    return None
+
+
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """Rate-limit abusive traffic and add hardening headers to responses."""
+    limited = _preflight_limit_response(request)
+    if limited is not None:
+        return _add_security_headers(limited)
+    response = await call_next(request)
+    return _add_security_headers(response)
 
 
 # ---------------------------------------------------------------------------
@@ -246,16 +374,37 @@ async def upload(file: UploadFile = File(...)):
             status_code=400,
             detail="unsupported file type: only .txt or .zip chat exports are accepted",
         )
-    data = await file.read()
+    chunks: list[bytes] = []
+    total_bytes = 0
+    while True:
+        chunk = await file.read(UPLOAD_READ_CHUNK_BYTES)
+        if not chunk:
+            break
+        total_bytes += len(chunk)
+        if total_bytes > MAX_UPLOAD_BYTES:
+            raise HTTPException(status_code=413, detail="file too large (max 50 MB)")
+        chunks.append(chunk)
+    data = b"".join(chunks)
     if not data:
         raise HTTPException(status_code=400, detail="empty file: no data received")
-    if len(data) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=400, detail="file too large (max 50 MB)")
     try:
-        df, report = parse_bytes(data, filename, anonymise=True)
-    except Exception as exc:  # noqa: BLE001 - malformed input must be a 400, not a crash
+        await asyncio.wait_for(_UPLOAD_SEMAPHORE.acquire(), timeout=0.1)
+    except TimeoutError as exc:
         raise HTTPException(
-            status_code=400, detail=f"could not parse chat export: {exc}") from exc
+            status_code=503,
+            detail="server is busy parsing uploads; please retry shortly",
+            headers={"Retry-After": "5"},
+        ) from exc
+    try:
+        try:
+            df, report = await asyncio.to_thread(
+                parse_bytes, data, filename, anonymise=True
+            )
+        except Exception as exc:  # noqa: BLE001 - malformed input must be a 400, not a crash
+            raise HTTPException(
+                status_code=400, detail=f"could not parse chat export: {exc}") from exc
+    finally:
+        _UPLOAD_SEMAPHORE.release()
     if df is None or len(df) == 0 or int(report.get("messages_parsed", 0)) == 0:
         raise HTTPException(
             status_code=400,

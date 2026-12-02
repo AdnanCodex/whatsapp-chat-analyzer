@@ -96,14 +96,14 @@ TF-IDF + Logistic Regression baselines, trained on the local secondary datasets.
 | Sentiment (3 classes) | Hinglish YouTube comments, 3,190 rows | Accuracy 0.605, macro F1 0.580 |
 | Emotion (6 classes) | dair-ai/emotion, 16,000 train / 2,000 test | Accuracy 0.872, macro F1 0.835 |
 
-Retrain with `python scripts/train_models.py`. Models and full per-class metrics are in `models/`. The app and API use the trained models when they load and fall back to a rule-based lexicon otherwise, labelled honestly in each response.
+Retrain with `python scripts/train_models.py` after installing `requirements-dev.txt` as well (Parquet support for the training datasets lives there, keeping the runtime install smaller). Models and full per-class metrics are in `models/`. The app and API use the trained models when they load and fall back to a rule-based lexicon otherwise, labelled honestly in each response.
 
 ## Privacy and security
 
 - Chats never leave your device in the browser demo — everything runs locally. A person without the `.txt` file has no server copy, account, URL or API endpoint from which to fetch someone else's chat.
-- The browser demo is locked down with a Content Security Policy (`connect-src 'none'` and `script-src-attr 'none'`), no external scripts, a local jsPDF bundle protected by Subresource Integrity, no-referrer metadata, download blob revocation and in-memory state wipe on page hide.
-- Vercel serves additional security headers (CSP with `frame-ancestors 'none'`, COEP/COOP/CORP, `nosniff`, Referrer-Policy, Permissions-Policy, X-Frame-Options, HSTS and no-store HTML responses). GitHub Pages uses the in-page CSP, referrer and SRI protections.
-- The optional API keeps anonymised uploads only in memory for 30 minutes, caps stored uploads, supports immediate deletion by upload id, and returns no-store security headers.
+- The browser demo is locked down with a Content Security Policy (`connect-src 'none'` and `script-src-attr 'none'`), no external scripts, a local jsPDF 4.2.1 bundle protected by Subresource Integrity, no-referrer metadata, download blob revocation and in-memory state wipe on page hide.
+- Vercel serves additional security headers (CSP with `frame-ancestors 'none'`, COEP/COOP/CORP, `nosniff`, Referrer-Policy, Permissions-Policy, X-Frame-Options, HSTS and no-store HTML responses). Vercel system DDoS mitigations are active, with Firewall OWASP/Bot Protection rulesets, a per-IP rate-limit rule and write-method denial for the static demo. GitHub Pages uses the in-page CSP, referrer and SRI protections.
+- The optional API keeps anonymised uploads only in memory for 30 minutes, caps stored uploads, supports immediate deletion by upload id, returns no-store security headers, rate limits abusive traffic, rejects oversized uploads before parsing, bounds concurrent parsing, and loads trained model pickles only after SHA-256 verification.
 - The overall PDF member table no longer includes a Predicted type column or a not-enough-data person-type category; it follows the earlier activity, style and sentiment report layout.
 - No message content is displayed or exported anywhere; reports contain counts and statistics only.
 - Personality insights are rule-based, not a clinical psychological assessment.
@@ -116,7 +116,7 @@ Retrain with `python scripts/train_models.py`. Models and full per-class metrics
 whatsapp-chat-analyzer/
 ├── index.html                    Browser demo (served by GitHub Pages and Vercel)
 ├── assets/
-│   └── jspdf.umd.min.js          jsPDF 2.5.1, bundled locally for PDF export
+│   └── jspdf-4.2.1.umd.min.js    jsPDF 4.2.1, bundled locally for PDF export
 ├── streamlit_app.py              Streamlit dashboard
 ├── src/
 │   ├── preprocessor.py           Phase 4 pipeline: multi-format parser, anonymisation

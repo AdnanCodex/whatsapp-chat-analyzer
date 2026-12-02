@@ -513,7 +513,7 @@ body.has-data .toolbar{margin-top:12px}
   <p>WhatsApp Chat Analyzer: all analysis runs locally in your browser; your uploaded chat is never sent anywhere.</p>
 </footer>
 
-<script src="assets/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"></script>
+<script src="assets/jspdf-4.2.1.umd.min.js" integrity="sha384-qovJwSBbRDPP5cEjCp8S0UP66wrvnjaa60XMOGzTNanrThcrGfXfnZkvgY8N1KT3"></script>
 <!-- jsPDF is bundled locally and integrity-checked; no external script fallback is used. -->
 <script>
 "use strict";
@@ -987,7 +987,7 @@ function render(){
   /* Emoji */
   var eItems=sortedItems(st.emojiCount, 40);
   barChartH("chEmoji", withOthers(eItems,9), function(i,it){ return it.other? "#9db3ab" : "#e8a33d"; }, 300);
-  document.getElementById("emojiGrid").innerHTML=eItems.slice(0,10).map(function(it){ return '<div class="emoji-item"><span style="font-size:22px">'+it.label+'</span><b>× '+fmtNum(it.v)+'</b></div>'; }).join("") || '<p class="empty">No emojis in the current selection.</p>';
+  document.getElementById("emojiGrid").innerHTML=eItems.slice(0,10).map(function(it){ return '<div class="emoji-item"><span style="font-size:22px">'+escapeHTML(it.label)+'</span><b>× '+fmtNum(it.v)+'</b></div>'; }).join("") || '<p class="empty">No emojis in the current selection.</p>';
   /* Links & length */
   barChartH("chDomains", withOthers(sortedItems(st.domains,60),9), function(i,it){ return it.other? "#9db3ab" : "#7b5ea7"; }, 300);
   barChartV("chLength", ["Short (0 to 5)","Medium (6 to 15)","Long (16 to 40)","Very long (40+)"], st.lenBuckets, "#128c7e", 300);
@@ -1735,7 +1735,7 @@ function renderPsych(st){
   function chip(l,v){ return '<div class="px-chip"><span>'+l+'</span><b>'+v+'</b></div>'; }
   function chipW(l,v){ return '<div class="px-chip wide"><span>'+l+'</span><b>'+v+'</b></div>'; }
   /* Predicted type hero: who, type, dimension bars, why lines */
-  var dimsHTML=pt.dims.map(function(d){ return '<div><div class="px-dim-top"><span>'+d.label+'</span><b>'+d.v+' / 100</b></div><div class="px-dim-bar"><span style="width:'+d.v+'%"></span></div><div class="px-dim-src">'+escapeHTML(d.src)+'</div></div>'; }).join("");
+  var dimsHTML=pt.dims.map(function(d){ return '<div><div class="px-dim-top"><span>'+escapeHTML(d.label)+'</span><b>'+d.v+' / 100</b></div><div class="px-dim-bar"><span style="width:'+d.v+'%"></span></div><div class="px-dim-src">'+escapeHTML(d.src)+'</div></div>'; }).join("");
   var pill=pt.insufficient? "Too few messages to predict" : (pt.weak? "Few clear signs: closest matches only" : pt.matched+" of "+pt.total+" signs point to this type");
   /* Top predictions live inside the coloured hero card, at its top,
      where the main prediction is: the primary type first and most

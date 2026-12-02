@@ -65,18 +65,27 @@ def main():
         check(f"No banned API pattern {pattern}", re.search(pattern, index) is None)
 
     match = re.search(
-        r'<script\s+src="assets/jspdf\.umd\.min\.js"\s+integrity="([^"]+)"\s*></script>',
+        r'<script\s+src="assets/jspdf-4\.2\.1\.umd\.min\.js"\s+integrity="([^"]+)"\s*></script>',
         index,
     )
     check("Local jsPDF script has SRI", match is not None)
 
-    asset = ROOT / "assets" / "jspdf.umd.min.js"
+    asset = ROOT / "assets" / "jspdf-4.2.1.umd.min.js"
     check("Local jsPDF asset exists", asset.is_file())
+    if asset.is_file():
+        header = asset.read_bytes()[:512].decode("utf-8", "ignore")
+        version_match = re.search(r"Version\s+(\d+)\.(\d+)\.(\d+)", header)
+        version = tuple(int(part) for part in version_match.groups()) if version_match else (0, 0, 0)
+        check("jsPDF version is patched 4.2.1 or newer", version >= (4, 2, 1))
     if match and asset.is_file():
         expected = "sha384-" + base64.b64encode(
             hashlib.sha384(asset.read_bytes()).digest()
         ).decode()
         check("jsPDF SRI matches bundled asset", match.group(1) == expected)
+
+    for api_name in ["addJS", "AcroForm", "createAnnotation", "loadFile", "addFont", "doc.html("]:
+        check(f"Vulnerable jsPDF API not used: {api_name}", api_name not in index)
+    check("Emoji labels are HTML escaped", "escapeHTML(it.label)" in index)
 
     check("PDF export still guards jsPDF availability", "window.jspdf" in index)
     check("CSV export path remains present", "exportCSV" in index and "Blob" in index)
@@ -97,15 +106,46 @@ def main():
     check("API delete upload endpoint present", '@app.delete("/upload/{upload_id}")' in api)
     check("API security headers middleware present", "security_headers" in api)
     check("API no-store header present", '"Cache-Control"] = "no-store"' in api)
+    check("API rate limiting present", "_preflight_limit_response" in api and "RATE_LIMIT_UPLOAD_REQUESTS" in api)
+    check("API upload content length guard present", "MAX_UPLOAD_CONTENT_LENGTH" in api)
+    check("API chunked upload read present", "UPLOAD_READ_CHUNK_BYTES" in api and "file.read(UPLOAD_READ_CHUNK_BYTES)" in api)
+    check("API upload concurrency bound present", "_UPLOAD_SEMAPHORE" in api and "asyncio.to_thread" in api)
+    check("API model hash verification present", "_verified_model_path" in api)
 
     streamlit = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
     check("Streamlit PDF filters no-data person types", "real_type_rows" in streamlit)
+    check("Streamlit model hash verification present", "_verified_model_path" in streamlit)
+
+    def pinned_hash(text, name):
+        found = re.search(rf'{name}\s*=\s*"([0-9a-f]{{64}})"', text)
+        return found.group(1) if found else ""
+
+    def file_sha256(path):
+        return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    sentiment_hash = file_sha256(ROOT / "models" / "sentiment_model.pkl")
+    emotion_hash = file_sha256(ROOT / "models" / "emotion_model.pkl")
+    check(
+        "API pinned model hashes match files",
+        pinned_hash(api, "SENTIMENT_MODEL_SHA256") == sentiment_hash
+        and pinned_hash(api, "EMOTION_MODEL_SHA256") == emotion_hash,
+    )
+    check(
+        "Streamlit pinned model hashes match files",
+        pinned_hash(streamlit, "SENTIMENT_MODEL_SHA256") == sentiment_hash
+        and pinned_hash(streamlit, "EMOTION_MODEL_SHA256") == emotion_hash,
+    )
 
     vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
     headers = {}
+    cache_by_source = {}
     for entry in vercel.get("headers", []):
+        source = entry.get("source", "")
         for item in entry.get("headers", []):
-            headers[item.get("key")] = item.get("value", "")
+            if source == "/(.*)":
+                headers[item.get("key")] = item.get("value", "")
+            if item.get("key") == "Cache-Control":
+                cache_by_source[source] = item.get("value", "")
 
     check(
         "Vercel CSP header present",
@@ -145,7 +185,12 @@ def main():
     )
     check(
         "Vercel HTML no-store header present",
-        headers.get("Cache-Control") == "no-store, max-age=0",
+        cache_by_source.get("/") == "no-store, max-age=0"
+        and cache_by_source.get("/index.html") == "no-store, max-age=0",
+    )
+    check(
+        "Vercel versioned asset immutable cache present",
+        cache_by_source.get("/assets/(.*)") == "public, max-age=31536000, immutable",
     )
 
     gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")

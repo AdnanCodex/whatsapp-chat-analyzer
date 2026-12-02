@@ -10,6 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from conftest import SAMPLE_FILE
+import api.main as api_main
 from api.main import STORE, UPLOAD_TTL_SECONDS, app
 
 STATS_ENDPOINTS = [
@@ -203,3 +204,37 @@ def test_expired_upload_returns_404(client):
     )
     assert stats_resp.status_code == 404
     assert new_upload_id not in STORE
+
+
+def test_pinned_model_hashes_match_model_files():
+    assert (
+        api_main._sha256_file(api_main.SENTIMENT_MODEL_PATH)
+        == api_main.SENTIMENT_MODEL_SHA256
+    )
+    assert (
+        api_main._sha256_file(api_main.EMOTION_MODEL_PATH)
+        == api_main.EMOTION_MODEL_SHA256
+    )
+
+
+def test_rate_limit_returns_429_with_retry_after(client, monkeypatch):
+    monkeypatch.setattr(api_main, "RATE_LIMIT_GENERAL_REQUESTS", 2)
+    api_main._RATE_BUCKETS.clear()
+    try:
+        assert client.get("/health").status_code == 200
+        assert client.get("/health").status_code == 200
+        resp = client.get("/health")
+        assert resp.status_code == 429
+        assert int(resp.headers["retry-after"]) >= 1
+        assert resp.headers["cache-control"] == "no-store"
+    finally:
+        api_main._RATE_BUCKETS.clear()
+
+
+def test_oversized_upload_content_length_returns_413(client, monkeypatch):
+    monkeypatch.setattr(api_main, "MAX_UPLOAD_CONTENT_LENGTH", 10)
+    resp = client.post(
+        "/upload",
+        files={"file": ("sample_chat.txt", SAMPLE_FILE.read_bytes(), "text/plain")},
+    )
+    assert resp.status_code == 413

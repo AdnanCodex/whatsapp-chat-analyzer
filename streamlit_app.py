@@ -11,6 +11,7 @@ failure falls back to the small built in word list lexicon, labelled
 "Rule based, not a trained model".
 """
 
+import hashlib
 import io
 import json
 import math
@@ -35,6 +36,22 @@ from src.preprocessor import EMOJI_RE, URL_RE, parse_bytes  # noqa: E402
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 MODELS_DIR = PROJECT_ROOT / "models"
+SENTIMENT_MODEL_SHA256 = "ebd205825cf99aa56e50cf10decbec2f0aca29a9c3c52370546a0da21808f8e0"
+EMOTION_MODEL_SHA256 = "dc57e2cccff248a9a8cf7bb02b53c9a7651c1fa23fcb5bf2d84746f0b005998f"
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _verified_model_path(path: Path, expected_sha256: str) -> Path:
+    if _sha256_file(path) != expected_sha256:
+        raise ValueError(f"model hash mismatch for {path.name}")
+    return path
 
 GREEN = "#128c7e"
 GREEN_LIGHT = "#25a55f"
@@ -1541,8 +1558,16 @@ def load_models():
     try:
         import joblib
 
-        sent = joblib.load(MODELS_DIR / "sentiment_model.pkl")
-        emo = joblib.load(MODELS_DIR / "emotion_model.pkl")
+        sent = joblib.load(
+            _verified_model_path(
+                MODELS_DIR / "sentiment_model.pkl", SENTIMENT_MODEL_SHA256
+            )
+        )
+        emo = joblib.load(
+            _verified_model_path(
+                MODELS_DIR / "emotion_model.pkl", EMOTION_MODEL_SHA256
+            )
+        )
         with open(MODELS_DIR / "metrics.json", encoding="utf-8") as fh:
             metrics = json.load(fh)
         return sent, emo, metrics
