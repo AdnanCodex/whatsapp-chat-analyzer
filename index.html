@@ -4,6 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="referrer" content="no-referrer" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
 <link rel="icon" href="data:," />
 <title>WhatsApp Chat Analyzer Demo</title>
 <style>
@@ -511,17 +513,8 @@ body.has-data .toolbar{margin-top:12px}
   <p>WhatsApp Chat Analyzer: all analysis runs locally in your browser; your uploaded chat is never sent anywhere.</p>
 </footer>
 
-<script src="assets/jspdf.umd.min.js"></script>
-<script>
-/* jsPDF is bundled with this page (assets/jspdf.umd.min.js) so the PDF report
-   works with no network at all. The CDN copy below is only a last-resort
-   fallback if the bundled file somehow failed to load. */
-if (!window.jspdf || !window.jspdf.jsPDF){
-  var _pdfFallback=document.createElement("script");
-  _pdfFallback.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";
-  document.head.appendChild(_pdfFallback);
-}
-</script>
+<script src="assets/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"></script>
+<!-- jsPDF is bundled locally and integrity-checked; no external script fallback is used. -->
 <script>
 "use strict";
 /* ============ Lexicons & stop words ============ */

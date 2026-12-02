@@ -10,3 +10,4 @@ scripts/
 streamlit_app.py
 requirements.txt
 requirements-dev.txt
+.github/

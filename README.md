@@ -98,12 +98,15 @@ TF-IDF + Logistic Regression baselines, trained on the local secondary datasets.
 
 Retrain with `python scripts/train_models.py`. Models and full per-class metrics are in `models/`. The app and API use the trained models when they load and fall back to a rule-based lexicon otherwise, labelled honestly in each response.
 
-## Privacy
+## Privacy and security
 
 - Chats never leave your device in the browser demo — everything runs locally.
+- The browser demo is locked down with a Content Security Policy (`connect-src 'none'`), no external scripts, a local jsPDF bundle protected by Subresource Integrity, and no-referrer metadata.
+- Vercel serves additional security headers (CSP with `frame-ancestors 'none'`, `nosniff`, Referrer-Policy, Permissions-Policy, COOP/CORP, X-Frame-Options and HSTS). GitHub Pages uses the in-page CSP, referrer and SRI protections.
 - No message content is displayed or exported anywhere; reports contain counts and statistics only.
 - Personality insights are rule-based, not a clinical psychological assessment.
 - Real chat exports are never committed to this repository (see [`data/README.md`](data/README.md)).
+- See [`SECURITY.md`](SECURITY.md) for the security model, controls and residual risks.
 
 ## Repository structure
 
@@ -126,6 +129,7 @@ whatsapp-chat-analyzer/
 │   └── metrics.json              Measured held-out metrics
 ├── scripts/
 │   ├── train_models.py           Trains both baselines
+│   ├── security_checks.py        Verifies demo security posture
 │   └── build_notebook.py         Builds EDA.ipynb from the EDA scripts
 ├── tests/
 │   ├── test_preprocessor.py      Parser cases and end-to-end file tests
@@ -147,6 +151,8 @@ whatsapp-chat-analyzer/
 │   └── sample_chat.txt           Small synthetic chat for testing
 ├── requirements.txt
 ├── requirements-dev.txt
+├── SECURITY.md                   Security model, controls and residual risks
+├── vercel.json                   Static deploy + security headers
 └── README.md
 ```
 
