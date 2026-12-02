@@ -100,9 +100,11 @@ Retrain with `python scripts/train_models.py`. Models and full per-class metrics
 
 ## Privacy and security
 
-- Chats never leave your device in the browser demo — everything runs locally.
-- The browser demo is locked down with a Content Security Policy (`connect-src 'none'`), no external scripts, a local jsPDF bundle protected by Subresource Integrity, and no-referrer metadata.
-- Vercel serves additional security headers (CSP with `frame-ancestors 'none'`, `nosniff`, Referrer-Policy, Permissions-Policy, COOP/CORP, X-Frame-Options and HSTS). GitHub Pages uses the in-page CSP, referrer and SRI protections.
+- Chats never leave your device in the browser demo — everything runs locally. A person without the `.txt` file has no server copy, account, URL or API endpoint from which to fetch someone else's chat.
+- The browser demo is locked down with a Content Security Policy (`connect-src 'none'` and `script-src-attr 'none'`), no external scripts, a local jsPDF bundle protected by Subresource Integrity, no-referrer metadata, download blob revocation and in-memory state wipe on page hide.
+- Vercel serves additional security headers (CSP with `frame-ancestors 'none'`, COEP/COOP/CORP, `nosniff`, Referrer-Policy, Permissions-Policy, X-Frame-Options, HSTS and no-store HTML responses). GitHub Pages uses the in-page CSP, referrer and SRI protections.
+- The optional API keeps anonymised uploads only in memory for 30 minutes, caps stored uploads, supports immediate deletion by upload id, and returns no-store security headers.
+- The overall PDF member table no longer includes a Predicted type column or a not-enough-data person-type category; it follows the earlier activity, style and sentiment report layout.
 - No message content is displayed or exported anywhere; reports contain counts and statistics only.
 - Personality insights are rule-based, not a clinical psychological assessment.
 - Real chat exports are never committed to this repository (see [`data/README.md`](data/README.md)).

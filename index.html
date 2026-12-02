@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="referrer" content="no-referrer" />
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'none'; media-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; manifest-src 'self'; base-uri 'self'; form-action 'none'; upgrade-insecure-requests" />
 <link rel="icon" href="data:," />
 <title>WhatsApp Chat Analyzer Demo</title>
 <style>
@@ -2062,10 +2062,12 @@ function exportPDF(){
       doc.setFontSize(8); setTxt(C_INK);
       var x=M;
       r.forEach(function(cell, i){
-        var txt=fit(cell, widths[i]-8);
+        var txt=(cell===""? "" : fit(cell, widths[i]-8));
         doc.setFont("helvetica", i===1? "bold":"normal");
-        if (leftCols[i]) doc.text(txt, x+5, y+9.5);
-        else doc.text(txt, x+widths[i]-5, y+9.5, {align:"right"});
+        if (txt){
+          if (leftCols[i]) doc.text(txt, x+5, y+9.5);
+          else doc.text(txt, x+widths[i]-5, y+9.5, {align:"right"});
+        }
         x+=widths[i];
       });
       doc.setDrawColor(C_LINE[0],C_LINE[1],C_LINE[2]); doc.setLineWidth(0.5); doc.line(M, y+rowH, M+TW, y+rowH);
@@ -2097,7 +2099,7 @@ function exportPDF(){
   });
   var typeCounts={}, traitCounts={};
   profiles.forEach(function(pr){
-    var t=pr.pt? pr.pt.title : "No data"; typeCounts[t]=(typeCounts[t]||0)+1;
+    if (pr.pt && !pr.pt.insufficient && !pr.pt.weak){ var t=pr.pt.title; typeCounts[t]=(typeCounts[t]||0)+1; }
     if (pr.pp){ var tr=pr.pp.topTrait.title; traitCounts[tr]=(traitCounts[tr]||0)+1; }
   });
   var typeDist=sortedItems(typeCounts, 99);
@@ -2138,29 +2140,31 @@ function exportPDF(){
   var cloudURL=wordCloudDataURL(sortedItems(st.wordCount,20), 1020, 300);
   if (cloudURL){ need(158); doc.addImage(cloudURL, "PNG", M, y, CW(), 150); y+=158; }
   else { if (y+205>curH-58) gotoPage(orient); y=pdfWordBars(doc, sortedItems(st.wordCount,20), 15, M, y, CW()); }
-  para("Person types in this chat: "+typeDist.map(function(it){ return it.label+" \u00D7"+fmtNum(it.v); }).join(" \u00B7 ")+". One compact row per member follows on the next pages, then a short psychology summary.");
+  if (typeDist.length) para("Person types in this chat: "+typeDist.map(function(it){ return it.label+" \u00D7"+fmtNum(it.v); }).join(" \u00B7 ")+". One compact row per member follows on the next pages, then a short psychology summary.");
+  else para("One compact row per member follows on the next pages, then a short psychology summary.");
   /* ---- all members: one compact landscape table ---- */
   gotoPage("landscape");
-  heading("All members ("+fmtNum(memberOrder.length)+")", "One row per member: activity, style, sentiment and predicted person type together. Positivity % is positive vs positive+negative messages.");
+  heading("All members ("+fmtNum(memberOrder.length)+")", "One row per member: activity, style and sentiment together. Positivity % is positive vs positive+negative messages.");
   memberTable(
-    ["#","Member","Msgs","Share","Words","Avg/msg","Media","Links","Emojis","Top word","Pos %","Predicted type","Top trait"],
+    ["#","Member","Msgs","Share","Words","Avg/msg","Media","Links","Emojis","Top word","Pos %","Top trait"],
     profiles.map(function(pr, i){
       var u=pr.u, pp=pr.pp;
       var tw=sortedItems(st.userWords[pr.name]||{},1)[0];
       return [String(i+1), pr.name, fmtNum(u.msgs), (st.total?(u.msgs/st.total*100).toFixed(1):"0.0")+"%",
         fmtNum(u.words), (u.msgs?(u.words/u.msgs).toFixed(1):"0"), fmtNum(u.media), fmtNum(u.links), fmtNum(u.emojis),
-        tw? tw.label : "No data",
-        pp? (pp.posRatio!==null? pp.posRatio+"%" : Math.round(pp.posShare)+"%") : "No data",
-        pr.pt? pr.pt.title : "No data",
-        pp? pp.topTrait.title : "No data"];
+        tw? tw.label : "",
+        pp? (pp.posRatio!==null? pp.posRatio+"%" : Math.round(pp.posShare)+"%") : "",
+        pp? pp.topTrait.title : ""];
     }),
-    [26,118,40,40,46,36,38,34,40,76,40,114,108],
-    {0:true,1:true,9:true,11:true,12:true});
+    [26,150,44,44,52,42,42,38,44,92,44,138],
+    {0:true,1:true,9:true,11:true});
   /* ---- short psychology summary ---- */
   gotoPage("portrait");
   heading("Psychology summary", "Predicted from chat behaviour with the same rule based heuristic as the on screen section: not a personality test or clinical assessment.");
-  subhead("Person type distribution");
-  table(["Person type","Members"], typeDist.map(function(it){ return [it.label, fmtNum(it.v)]; }), [358,153]);
+  if (typeDist.length){
+    subhead("Person type distribution");
+    table(["Person type","Members"], typeDist.map(function(it){ return [it.label, fmtNum(it.v)]; }), [358,153]);
+  }
   subhead("Most common traits");
   table(["Trait","Members"], sortedItems(traitCounts, 8).map(function(it){ return [it.label, fmtNum(it.v)]; }), [358,153]);
   subhead("Conversation starters: top 5");
@@ -2320,7 +2324,7 @@ function exportPersonPDF(){
   setTxt(C_DARK); doc.setFont("helvetica","bold"); doc.setFontSize(20);
   doc.text(fit(person, CW()), M, 54);
   doc.setFont("helvetica","normal"); doc.setFontSize(11.5); setTxt(C_INK);
-  doc.text(fit(pt.insufficient? "Person type: not enough data yet" : pt.title+"  \u00B7  Top trait: "+pp.topTrait.title, CW()), M, 72);
+  doc.text(fit(pt.insufficient? "Top trait: "+pp.topTrait.title : pt.title+"  \u00B7  Top trait: "+pp.topTrait.title, CW()), M, 72);
   doc.setFontSize(9.5); setTxt(C_MUT);
   doc.text(fit("Match strength: "+pillTxt, CW()), M, 86);
   doc.text(fit("Person report  \u00B7  Chat: "+chatName, CW()*0.62), M, 100);
@@ -2552,6 +2556,11 @@ fileInput.addEventListener("change", function(ev){
   ev.target.value=""; // so picking the same file again still fires change
   handleFile(f);
 });
+function wipeSensitiveState(){
+  ALL=[]; lastStats=null; PSYCH_CACHE=null; SOURCE="";
+  try{ fileInput.value=""; }catch(e){}
+}
+window.addEventListener("pagehide", function(ev){ if (!ev.persisted) wipeSensitiveState(); });
 var dropZone=document.getElementById("dropZone");
 dropZone.addEventListener("click", openPicker);
 document.getElementById("browseBtn").addEventListener("click", function(ev){ ev.stopPropagation(); openPicker(); });

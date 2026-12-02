@@ -1669,15 +1669,22 @@ def build_pdf(stats, psych_titles, sent_source, sent_counts, emo_counts):
         line(label, fmt_num(emo_counts.get(label, 0)))
     pdf.ln(4)
 
-    heading("Predicted person type")
+    real_type_rows = []
     for user in stats["users"]:
-        line(display_name(user), psych_titles.get(user, "No data"))
-    pdf.ln(4)
-    pdf.set_font("Helvetica", "I", 9)
-    pdf.multi_cell(0, 6, _pdf_text(
-        "Person types are rule based predictions from chat counts and "
-        "timing only. This is not a clinical psychological assessment or a "
-        "personality test."))
+        title = psych_titles.get(user, "")
+        if title and title not in {"No data", "Not enough data yet",
+                                   "No clear type yet"}:
+            real_type_rows.append((display_name(user), title))
+    if real_type_rows:
+        heading("Predicted person type")
+        for name, title in real_type_rows:
+            line(name, title)
+        pdf.ln(4)
+        pdf.set_font("Helvetica", "I", 9)
+        pdf.multi_cell(0, 6, _pdf_text(
+            "Person types are rule based predictions from chat counts and "
+            "timing only. This is not a clinical psychological assessment or a "
+            "personality test."))
     return bytes(pdf.output())
 
 

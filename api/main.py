@@ -23,12 +23,13 @@ import csv
 import io
 import json
 import sys
+import time
 import uuid
 from collections import Counter
 from pathlib import Path
 
 import pandas as pd
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.responses import StreamingResponse
 
 # Work root on sys.path so ``src.preprocessor`` imports cleanly.
@@ -54,6 +55,8 @@ __version__ = "1.0.0"
 
 SYSTEM_USER = "group_notification"
 MAX_UPLOAD_BYTES = 50 * 1024 * 1024  # 50 MB
+UPLOAD_TTL_SECONDS = 30 * 60  # parsed uploads expire after 30 minutes
+MAX_STORED_UPLOADS = 20  # cap in-memory retention across uploads
 
 # ---------------------------------------------------------------------------
 # Trained models + metrics (loaded once at startup; failure -> rule-based)
@@ -111,22 +114,58 @@ def _load_models() -> None:
 _load_models()
 
 # In-memory store: upload_id -> {"df": DataFrame, "report": dict,
-# "sentiment": [...], "emotion": [...]} (sentiment/emotion computed lazily).
+# "created_at": monotonic timestamp, "sentiment": [...],
+# "emotion": [...]} (sentiment/emotion computed lazily). Entries expire
+# after UPLOAD_TTL_SECONDS so an upload_id cannot be used indefinitely.
 STORE: dict[str, dict] = {}
 
 app = FastAPI(title="WhatsApp Chat Analyzer API", version=__version__)
 
 
+@app.middleware("http")
+async def security_headers(request: Request, call_next):
+    """Add no-store and browser hardening headers to every API response."""
+    response = await call_next(request)
+    response.headers["Cache-Control"] = "no-store"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["Referrer-Policy"] = "no-referrer"
+    response.headers["X-Frame-Options"] = "DENY"
+    response.headers["Content-Security-Policy"] = (
+        "default-src 'none'; frame-ancestors 'none'; "
+        "base-uri 'none'; form-action 'none'"
+    )
+    response.headers["Permissions-Policy"] = (
+        "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+    )
+    response.headers["Cross-Origin-Resource-Policy"] = "same-origin"
+    return response
+
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+def _purge_expired_uploads(now: float | None = None) -> None:
+    """Remove expired in-memory uploads."""
+    now = time.monotonic() if now is None else now
+    expired = [
+        upload_id
+        for upload_id, entry in STORE.items()
+        if now - float(entry.get("created_at", now)) > UPLOAD_TTL_SECONDS
+    ]
+    for upload_id in expired:
+        STORE.pop(upload_id, None)
+
+
 def _get_upload(upload_id: str) -> dict:
+    now = time.monotonic()
+    _purge_expired_uploads(now)
     entry = STORE.get(upload_id)
     if entry is None:
         raise HTTPException(
             status_code=404,
-            detail=f"unknown upload_id: {upload_id!r} — upload a file first via POST /upload",
+            detail=f"unknown or expired upload_id: {upload_id!r} — upload a file first via POST /upload",
         )
+    entry.setdefault("created_at", now)
     return entry
 
 
@@ -223,8 +262,15 @@ async def upload(file: UploadFile = File(...)):
             detail="no dated chat lines found in this file — "
                    "upload a WhatsApp chat export (.txt or .zip)",
         )
+    now = time.monotonic()
+    _purge_expired_uploads(now)
+    while len(STORE) >= MAX_STORED_UPLOADS:
+        oldest_id = min(
+            STORE, key=lambda key: float(STORE[key].get("created_at", now))
+        )
+        STORE.pop(oldest_id, None)
     upload_id = str(uuid.uuid4())
-    STORE[upload_id] = {"df": df, "report": report}
+    STORE[upload_id] = {"df": df, "report": report, "created_at": now}
     summary = {
         "messages": int(len(df)),
         "senders": int(report.get("senders", 0)),
@@ -236,8 +282,22 @@ async def upload(file: UploadFile = File(...)):
         "active_days": int(df["date"].nunique()),
         "date_range": report.get("date_range"),
         "format_detected": report.get("format_detected"),
+        "expires_in_seconds": UPLOAD_TTL_SECONDS,
     }
     return {"upload_id": upload_id, "report": report, "summary": summary}
+
+
+@app.delete("/upload/{upload_id}")
+def delete_upload(upload_id: str):
+    """Delete one in-memory upload immediately."""
+    _purge_expired_uploads()
+    entry = STORE.pop(upload_id, None)
+    if entry is None:
+        raise HTTPException(
+            status_code=404,
+            detail=f"unknown or expired upload_id: {upload_id!r}",
+        )
+    return {"deleted": True, "upload_id": upload_id}
 
 
 # ---------------------------------------------------------------------------

@@ -33,6 +33,8 @@ def main():
 
     check("CSP meta present", 'http-equiv="Content-Security-Policy"' in index)
     check("CSP blocks network connections", "connect-src 'none'" in index)
+    check("CSP blocks inline event handler attributes", "script-src-attr 'none'" in index)
+    check("CSP upgrades insecure requests", "upgrade-insecure-requests" in index)
     check(
         "Referrer metadata is no-referrer",
         '<meta name="referrer" content="no-referrer" />' in index,
@@ -78,6 +80,26 @@ def main():
 
     check("PDF export still guards jsPDF availability", "window.jspdf" in index)
     check("CSV export path remains present", "exportCSV" in index and "Blob" in index)
+    check("PDF member table omits Predicted type column", '"Predicted type"' not in index)
+    check(
+        "PDF type distribution excludes insufficient and weak types",
+        "!pr.pt.insufficient && !pr.pt.weak" in index,
+    )
+    check(
+        "PDF person header omits not enough data type line",
+        "Person type: not enough data yet" not in index,
+    )
+    check("Browser memory wipe on pagehide present", "wipeSensitiveState" in index)
+
+    api = (ROOT / "api" / "main.py").read_text(encoding="utf-8")
+    check("API upload TTL present", "UPLOAD_TTL_SECONDS" in api)
+    check("API upload cap present", "MAX_STORED_UPLOADS" in api)
+    check("API delete upload endpoint present", '@app.delete("/upload/{upload_id}")' in api)
+    check("API security headers middleware present", "security_headers" in api)
+    check("API no-store header present", '"Cache-Control"] = "no-store"' in api)
+
+    streamlit = (ROOT / "streamlit_app.py").read_text(encoding="utf-8")
+    check("Streamlit PDF filters no-data person types", "real_type_rows" in streamlit)
 
     vercel = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
     headers = {}
@@ -108,6 +130,22 @@ def main():
     check(
         "Vercel HSTS header present",
         "max-age=31536000" in headers.get("Strict-Transport-Security", ""),
+    )
+    check(
+        "Vercel CSP blocks inline event handler attributes",
+        "script-src-attr 'none'" in headers.get("Content-Security-Policy", ""),
+    )
+    check(
+        "Vercel COEP header present",
+        headers.get("Cross-Origin-Embedder-Policy") == "require-corp",
+    )
+    check(
+        "Vercel cross-domain policy header present",
+        headers.get("X-Permitted-Cross-Domain-Policies") == "none",
+    )
+    check(
+        "Vercel HTML no-store header present",
+        headers.get("Cache-Control") == "no-store, max-age=0",
     )
 
     gitignore = (ROOT / ".gitignore").read_text(encoding="utf-8")

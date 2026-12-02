@@ -10,7 +10,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from conftest import SAMPLE_FILE
-from api.main import app
+from api.main import STORE, UPLOAD_TTL_SECONDS, app
 
 STATS_ENDPOINTS = [
     "/stats/overview",
@@ -164,3 +164,42 @@ def test_top_words_does_not_contain_pm_stopword(client, upload_id):
     assert "am" not in top_words
     all_words = [row["word"] for row in body["word_frequency"]]
     assert "pm" not in all_words
+
+
+def test_security_headers_are_present(client):
+    resp = client.get("/health")
+    assert resp.headers["cache-control"] == "no-store"
+    assert resp.headers["x-content-type-options"] == "nosniff"
+    assert resp.headers["referrer-policy"] == "no-referrer"
+    assert "default-src 'none'" in resp.headers["content-security-policy"]
+
+
+def test_delete_upload_removes_access(client):
+    data = SAMPLE_FILE.read_bytes()
+    resp = client.post(
+        "/upload", files={"file": ("sample_chat.txt", data, "text/plain")}
+    )
+    assert resp.status_code == 200, resp.text
+    new_upload_id = resp.json()["upload_id"]
+    delete_resp = client.delete(f"/upload/{new_upload_id}")
+    assert delete_resp.status_code == 200, delete_resp.text
+    assert delete_resp.json() == {"deleted": True, "upload_id": new_upload_id}
+    stats_resp = client.get(
+        "/stats/overview", params={"upload_id": new_upload_id}
+    )
+    assert stats_resp.status_code == 404
+
+
+def test_expired_upload_returns_404(client):
+    data = SAMPLE_FILE.read_bytes()
+    resp = client.post(
+        "/upload", files={"file": ("sample_chat.txt", data, "text/plain")}
+    )
+    assert resp.status_code == 200, resp.text
+    new_upload_id = resp.json()["upload_id"]
+    STORE[new_upload_id]["created_at"] -= UPLOAD_TTL_SECONDS + 1
+    stats_resp = client.get(
+        "/stats/overview", params={"upload_id": new_upload_id}
+    )
+    assert stats_resp.status_code == 404
+    assert new_upload_id not in STORE
